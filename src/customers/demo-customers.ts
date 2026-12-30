@@ -1,16 +1,20 @@
 import {
-  CustomerNotFoundError,
-  type Appointment,
-  type CardRequest,
-  type Chat,
-  type Customer,
-  type CustomersApi,
-  type Escalation,
+  getMockChatRecord,
+  getMockEscalations,
+  mockCustomer,
+} from "@/chat/demo-chat"
+import type {
+  Chat,
+  Customer,
+  CustomersApi,
+  Escalation,
 } from "@/customers/types"
 import { matchesSearch, paginate, wait } from "@/lib/demo"
+import { NotFoundError } from "@/lib/errors"
 
 // Sample data from the designs, used only by `pnpm dev`. Ama Serwaa has a full
-// history; everyone else shows what an empty profile looks like.
+// history and Akosua Badu holds the mock phone; everyone else shows what an empty
+// profile looks like.
 
 const people: [name: string | null, phone: string, created: string][] = [
   ["Ama Serwaa", "+233 20 000 0101", "2026-12-10"],
@@ -100,40 +104,6 @@ const escalations: Escalation[] = [
   },
 ]
 
-const appointments: Appointment[] = [
-  {
-    id: "2",
-    type: "Investment advisory",
-    status: "Scheduled",
-    platform: "WhatsApp",
-    startsAt: "2027-01-04T11:00",
-  },
-  {
-    id: "1",
-    type: "Account opening",
-    status: "Completed",
-    platform: "Web",
-    startsAt: "2026-11-12T10:00",
-  },
-]
-
-const cardRequests: CardRequest[] = [
-  {
-    id: "1",
-    cardType: "Debit card",
-    employmentStatus: "Employed",
-    status: "Delivered",
-    requestedAt: "2026-01-05",
-  },
-  {
-    id: "2",
-    cardType: "Credit card",
-    employmentStatus: "Employed",
-    status: "Pending",
-    requestedAt: "2026-12-20",
-  },
-]
-
 export function createDemoApi(): CustomersApi {
   const customers = people.map(([name, phone, createdAt], index): Customer => {
     const blacklisted = blacklistedNames.includes(name ?? "")
@@ -153,13 +123,14 @@ export function createDemoApi(): CustomersApi {
   async function find(id: string) {
     await wait()
     const customer = customers.find((item) => item.id === id)
-    if (!customer) throw new CustomerNotFoundError()
+    if (!customer) throw new NotFoundError()
     return customer
   }
 
-  async function history<T>(id: string, records: T, none: T) {
+  async function history<T>(id: string, records: T, mock: () => T, none: T) {
     const customer = await find(id)
-    return customer.id === FULL_HISTORY_ID ? records : none
+    if (customer.id === FULL_HISTORY_ID) return records
+    return customer.id === mockCustomer.id ? mock() : none
   }
 
   return {
@@ -181,9 +152,8 @@ export function createDemoApi(): CustomersApi {
       customer.updatedAt = new Date().toISOString()
       return { ...customer }
     },
-    getChat: (id) => history<Chat | null>(id, createChat(), null),
-    getEscalations: (id) => history(id, escalations, []),
-    getAppointments: (id) => history(id, appointments, []),
-    getCardRequests: (id) => history(id, cardRequests, []),
+    getChat: (id) =>
+      history<Chat | null>(id, createChat(), getMockChatRecord, null),
+    getEscalations: (id) => history(id, escalations, getMockEscalations, []),
   }
 }

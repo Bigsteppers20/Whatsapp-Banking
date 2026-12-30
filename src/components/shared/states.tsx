@@ -1,7 +1,9 @@
 import type { ReactNode } from "react"
 import type { UseQueryResult } from "@tanstack/react-query"
+import { cn } from "cn"
 import { CloudAlertIcon, type LucideIcon } from "lucide-react"
 
+import { IconTile } from "@/components/shared/icon-tile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -20,6 +22,22 @@ export type EmptyStateProps = {
   description?: ReactNode
   /** The way out, such as a "Clear filters" button. */
   action?: ReactNode
+  /** Faint rows behind the icon: there is nothing here yet, but there will be. */
+  isAwaiting?: boolean
+}
+
+function FaintRow({ className }: { className: string }) {
+  return (
+    <span
+      className={cn(
+        "absolute flex h-10 items-center gap-2.5 rounded-lg border bg-card px-2.5",
+        className
+      )}
+    >
+      <span className="size-5 rounded-md bg-muted" />
+      <span className="h-2 w-20 rounded-full bg-muted" />
+    </span>
+  )
 }
 
 export function EmptyState({
@@ -27,12 +45,27 @@ export function EmptyState({
   title,
   description,
   action,
+  isAwaiting = false,
 }: EmptyStateProps) {
   return (
     <Empty className="py-12">
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Icon aria-hidden />
+        <EmptyMedia>
+          {isAwaiting ? (
+            <span aria-hidden className="relative block h-24 w-56">
+              <FaintRow className="inset-x-6 top-0 opacity-60" />
+              <FaintRow className="inset-x-6 bottom-0 opacity-60" />
+              <span className="absolute inset-x-0 top-1/2 flex h-14 -translate-y-1/2 items-center gap-3 rounded-xl border bg-card px-3 shadow-xs">
+                <IconTile icon={Icon} />
+                <span className="flex flex-col gap-2">
+                  <span className="h-2 w-28 rounded-full bg-muted" />
+                  <span className="h-2 w-16 rounded-full bg-muted" />
+                </span>
+              </span>
+            </span>
+          ) : (
+            <IconTile icon={Icon} className="size-10" />
+          )}
         </EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
         {description && <EmptyDescription>{description}</EmptyDescription>}
@@ -42,16 +75,16 @@ export function EmptyState({
   )
 }
 
-export function LoadError({
-  title,
-  onRetry,
-}: {
+type LoadErrorProps = {
   /** Names what failed, such as "Customers could not be loaded". */
   title: string
   onRetry: () => void
-}) {
+}
+
+/** For use inside a card. `LoadError` brings its own. */
+export function LoadErrorMessage({ title, onRetry }: LoadErrorProps) {
   return (
-    <Card role="alert" className="py-0">
+    <div role="alert">
       <EmptyState
         icon={CloudAlertIcon}
         title={title}
@@ -62,6 +95,14 @@ export function LoadError({
           </Button>
         }
       />
+    </div>
+  )
+}
+
+export function LoadError(props: LoadErrorProps) {
+  return (
+    <Card className="py-0">
+      <LoadErrorMessage {...props} />
     </Card>
   )
 }
@@ -72,7 +113,7 @@ export function TableSkeleton({ rows = 5 }: { rows?: number }) {
       {Array.from({ length: rows + 1 }, (_, row) => (
         <div
           key={row}
-          className="flex h-12 items-center gap-8 border-b px-4 last:border-0"
+          className="flex h-14 items-center gap-8 border-b px-6 last:border-0"
         >
           <Skeleton className="h-4 w-1/4" />
           <Skeleton className="h-4 w-1/5" />

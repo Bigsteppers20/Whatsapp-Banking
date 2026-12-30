@@ -1,9 +1,6 @@
-import {
-  ComplaintNotFoundError,
-  type Complaint,
-  type ComplaintsApi,
-} from "@/complaints/types"
+import type { Complaint, ComplaintsApi } from "@/complaints/types"
 import { matchesSearch, paginate, wait } from "@/lib/demo"
+import { NotFoundError } from "@/lib/errors"
 
 // Sample data from the designs, used only by `pnpm dev`. The customer ids are
 // the ones in demo-customers.ts.
@@ -88,7 +85,7 @@ export function createDemoApi(): ComplaintsApi {
 
   function find(id: string) {
     const complaint = complaints.find((item) => item.id === id)
-    if (!complaint) throw new ComplaintNotFoundError()
+    if (!complaint) throw new NotFoundError()
     return complaint
   }
 

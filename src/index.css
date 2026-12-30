@@ -1,18 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/manrope";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 /* Values come from docs/design-style-guide.md. Change both together. */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --font-heading: var(--font-sans);
 
   --radius-sm: calc(var(--radius) * 0.6);
@@ -54,6 +52,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-tint: var(--primary-tint);
   --color-primary-strong: var(--primary-strong);
+  --color-bubble: var(--bubble);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -64,18 +63,19 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-lime: var(--lime);
-  --color-night: var(--night);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --color-glow-highlight: var(--glow-highlight);
-  --color-glow-primary: var(--glow-primary);
+  --color-phone-header: var(--phone-header);
+  --color-phone-header-foreground: var(--phone-header-foreground);
+  --color-phone-sent: var(--phone-sent);
+  --color-phone-read: var(--phone-read);
   --color-ok: var(--ok);
   --color-ok-surface: var(--ok-surface);
   --color-warn: var(--warn);
@@ -84,25 +84,11 @@
   --color-bad-surface: var(--bad-surface);
   --color-info: var(--info);
   --color-info-surface: var(--info-surface);
-  --color-warning-strong: var(--warning-strong);
-  --color-success-foreground: var(--success-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-avatar-a1: var(--avatar-a1);
-  --color-avatar-a1-text: var(--avatar-a1-text);
-  --color-avatar-a2: var(--avatar-a2);
-  --color-avatar-a2-text: var(--avatar-a2-text);
-  --color-avatar-a3: var(--avatar-a3);
-  --color-avatar-a3-text: var(--avatar-a3-text);
-  --color-avatar-a4: var(--avatar-a4);
-  --color-avatar-a4-text: var(--avatar-a4-text);
-  --color-avatar-a5: var(--avatar-a5);
-  --color-avatar-a5-text: var(--avatar-a5-text);
-  --color-avatar-a6: var(--avatar-a6);
-  --color-avatar-a6-text: var(--avatar-a6-text);
 
   --animate-draw-in: draw-in 600ms ease-out both;
 
@@ -131,6 +117,7 @@
   --primary-foreground: #ffffff;
   --primary-tint: #edf0f5;
   --primary-strong: #132e5f;
+  --bubble: #dbe1ec;
   --secondary: #f1f3f7;
   --secondary-foreground: #1a2335;
   --muted: #f1f3f7;
@@ -141,18 +128,15 @@
   --border: #e3e7ee;
   --input: #cbd2de;
   --ring: #526fa5;
-  --lime: #ed3237;
-  --night: #07112a;
   --sidebar: #07112a;
   --sidebar-foreground: #e8ecf3;
+  --sidebar-muted-foreground: #b6c2d9;
   --sidebar-primary: #cc2b2f;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(237 50 55 / 0.16);
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgb(255 255 255 / 0.08);
   --sidebar-ring: #889cc1;
-  --glow-highlight: rgb(237 50 55 / 0.22);
-  --glow-primary: rgb(27 65 136 / 0.55);
   --ok: #0f766e;
   --ok-surface: #e6f4f1;
   --warn: #8a5a00;
@@ -161,25 +145,11 @@
   --bad-surface: #fdecea;
   --info: #1d5fd1;
   --info-surface: #e8f0fd;
-  --warning-strong: #e8890c;
-  --success-foreground: #ffffff;
   --chart-1: #1b4188;
   --chart-2: #ed3237;
   --chart-3: #aab3c2;
   --chart-4: #1a2335;
   --chart-5: #526fa5;
-  --avatar-a1: #d8c3b4;
-  --avatar-a1-text: #4a3426;
-  --avatar-a2: #c9d8c2;
-  --avatar-a2-text: #2e4426;
-  --avatar-a3: #b9cfd9;
-  --avatar-a3-text: #1f3a47;
-  --avatar-a4: #e2c1ae;
-  --avatar-a4-text: #5a3220;
-  --avatar-a5: #c2ccc6;
-  --avatar-a5-text: #2b3a31;
-  --avatar-a6: #b5c8c2;
-  --avatar-a6-text: #1f3b33;
 }
 
 .dark {
@@ -194,6 +164,7 @@
   --primary-foreground: #07112a;
   --primary-tint: #131f38;
   --primary-strong: #b6c6e8;
+  --bubble: #1a2947;
   --secondary: #151e30;
   --secondary-foreground: #e8ecf3;
   --muted: #151e30;
@@ -204,12 +175,8 @@
   --border: #232d40;
   --input: #313c52;
   --ring: #8aa4db;
-  --lime: #f16367;
-  --night: #050a15;
   --sidebar: #050a15;
   --sidebar-ring: #8aa4db;
-  --glow-highlight: rgb(241 99 103 / 0.2);
-  --glow-primary: rgb(27 65 136 / 0.5);
   --ok: #4fd1b8;
   --ok-surface: #0f2e28;
   --warn: #f2c27a;
@@ -218,31 +185,173 @@
   --bad-surface: #3d1a18;
   --info: #8db4ff;
   --info-surface: #132542;
-  --success-foreground: #011b0c;
   --chart-1: #8aa4db;
   --chart-2: #f16367;
   --chart-3: #4a5468;
   --chart-4: #e8ecf3;
 }
 
-/* Hero surfaces only (sign-in). Keep these off working screens. */
-@utility surface-night {
-  background-color: var(--night);
-  color: var(--sidebar-foreground);
+/*
+ * The mock customer phone looks like WhatsApp, not like the back office. Put
+ * this on the phone and on any menu that opens from it.
+ */
+.customer-phone {
+  --background: #efeae2;
+  --foreground: #111b21;
+  --card: #ffffff;
+  --card-foreground: #111b21;
+  --popover: #ffffff;
+  --popover-foreground: #111b21;
+  --primary: #007a63;
+  --primary-foreground: #ffffff;
+  --primary-tint: #d9fdd3;
+  --primary-strong: #005c4b;
+  --muted: #f0f2f5;
+  --muted-foreground: #54656f;
+  --accent: #f0f2f5;
+  --accent-foreground: #111b21;
+  --border: #d9d3ca;
+  --input: #c4cbd0;
+  --ring: #007a63;
+  --phone-header: #007a63;
+  --phone-header-foreground: #ffffff;
+  --phone-sent: #d9fdd3;
+  --phone-read: #0277b5;
 }
 
-@utility glow-brand {
-  background-image:
-    radial-gradient(60% 50% at 100% 0%, var(--glow-highlight), transparent),
-    radial-gradient(80% 70% at 0% 100%, var(--glow-primary), transparent);
+.dark .customer-phone {
+  --background: #0b141a;
+  --foreground: #e9edef;
+  --card: #202c33;
+  --card-foreground: #e9edef;
+  --popover: #202c33;
+  --popover-foreground: #e9edef;
+  --primary: #21c7a0;
+  --primary-foreground: #0b141a;
+  --primary-tint: #103529;
+  --primary-strong: #a5e8d5;
+  --muted: #182229;
+  --muted-foreground: #bfcad0;
+  --accent: #2a3942;
+  --accent-foreground: #e9edef;
+  --border: #2a3942;
+  --input: #3b4a54;
+  --ring: #21c7a0;
+  --phone-header: #202c33;
+  --phone-header-foreground: #e9edef;
+  --phone-sent: #005c4b;
+  --phone-read: #7fd0f5;
 }
 
-@utility dot-grid {
-  background-image: radial-gradient(
-    rgb(255 255 255 / 0.09) 1px,
-    transparent 1px
+/* Behind the menu and around the page panel. Fixed, so both show one surface. */
+@utility bg-sidebar-surface {
+  background-color: var(--sidebar);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sidebar), var(--color-inlaks-navy-500) 26%),
+    var(--sidebar) 45%,
+    color-mix(in srgb, var(--sidebar), black 35%)
   );
-  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+/*
+ * Ribbed navy glass, for the panel beside the log in form only. It is the same
+ * in both themes. Put `fluted-glass-refraction` on its first child, and any
+ * text on a `glass-card`, which is opaque enough to keep it readable.
+ */
+@layer components {
+  .fluted-glass {
+    --flute: 22px;
+    --glass-field:
+      radial-gradient(
+        70% 30% at 20% 0%,
+        var(--color-inlaks-navy-400) 0% 35%,
+        transparent 75%
+      ),
+      radial-gradient(
+        40% 22% at 82% 0%,
+        var(--color-inlaks-red-400) 0% 25%,
+        transparent 75%
+      ),
+      radial-gradient(
+        32% 30% at 0% 40%,
+        var(--color-inlaks-navy-500) 0% 30%,
+        transparent 80%
+      ),
+      radial-gradient(
+        40% 26% at 18% 66%,
+        var(--color-inlaks-navy-200) 0% 30%,
+        transparent 80%
+      ),
+      radial-gradient(
+        34% 80% at 64% 44%,
+        var(--color-inlaks-navy-600) 0% 40%,
+        transparent 75%
+      ),
+      radial-gradient(
+        60% 42% at 100% 100%,
+        var(--color-inlaks-navy-100) 0% 40%,
+        transparent 75%
+      ),
+      linear-gradient(
+        180deg,
+        var(--color-inlaks-navy-300),
+        var(--color-inlaks-navy-400) 55%,
+        var(--color-inlaks-navy-200)
+      );
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--color-inlaks-navy-300);
+  }
+
+  .fluted-glass::before,
+  .fluted-glass-refraction {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    z-index: -3;
+    background: var(--glass-field);
+    filter: blur(20px);
+    pointer-events: none;
+  }
+
+  /* The same colours, stretched and shifted, in the far side of each rib. */
+  .fluted-glass-refraction {
+    z-index: -2;
+    transform: scaleX(1.18) translateX(-5%);
+    filter: blur(14px) saturate(1.2);
+    mask-image: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--flute) * 0.4),
+      black calc(var(--flute) * 0.75) var(--flute)
+    );
+  }
+
+  .fluted-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.3) 0 1px,
+      rgb(255 255 255 / 0) 5px,
+      rgb(255 255 255 / 0) calc(var(--flute) - 8px),
+      rgb(15 35 73 / 0.32) calc(var(--flute) - 1px),
+      rgb(255 255 255 / 0.3) var(--flute)
+    );
+    pointer-events: none;
+  }
+
+  .glass-card {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: var(--radius-xl);
+    background-color: rgb(255 255 255 / 0.88);
+    color: var(--color-inlaks-navy-900);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
 }
 
 @layer base {

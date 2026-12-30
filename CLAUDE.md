@@ -16,15 +16,15 @@ Admin portal front end. Read [README.md](README.md) to run it and find your way 
 Follow Customers and Complaints:
 
 - `src/<section>/`: `types.ts`, `<section>-api.ts`, `demo-<section>.ts` (sample data from the canvas) and `use-<section>.ts` (queries, saves and toasts).
-- `src/pages/<section>/`: the pages. Add the route in `src/App.tsx` and the path to `builtPaths`.
+- `src/pages/<section>/`: the pages. Add the route in `src/App.tsx`.
 - Sample data is used only when `isDemo` is true. Otherwise the service refuses, so pages show "could not be loaded".
-- Reuse `PagedTable`, `useListParams`, `FilterSelect`, `SearchField`, `ConfirmDialog`, `IconButton`, `TextField`, `SelectField` and `PhoneField`.
+- Reuse what is in `src/components/shared`. Lists: `PagedTable`, `useListParams`, `FilterSelect`, `FilterTabs`, `SearchField`. Forms: `FormCard`, `TextField`, `SelectField`, `PhoneField`, `SwitchField`, `FileDrop`. Record pages: `DetailsCard`, `KeyValue`, `RecordState`. Icons and people: `IconTile`, `SectionHeader`, `PersonCell`. Also `SectionTabs`, `ConfirmDialog`, `IconButton`, `KpiCard`.
 - Search text stays out of the address, because it can hold names and phone numbers.
 - Leave out the canvas's bulk checkboxes: no bulk action exists.
 - Dates look like `10 Dec 2026, 15:36`.
 
 ## Progress
 
-Built: log in and password reset, layout, Customers, Complaints.
+Every section in the canvas is built, on sample data.
 
-Not built yet: Appointments, Card requests, Dashboard, Chat, Agent bot, Products, Branches, Settings.
+Not connected yet: every service, listed in [README.md](README.md).

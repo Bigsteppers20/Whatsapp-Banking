@@ -27,7 +27,7 @@ export function TablePagination({
   const last = Math.min(page * pageSize, total)
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t px-4 py-2 text-muted-foreground tabular-nums">
+    <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t px-6 py-3 text-muted-foreground tabular-nums">
       <div className="flex items-center gap-2">
         <span aria-hidden>Rows per page</span>
         <Select

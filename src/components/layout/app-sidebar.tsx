@@ -1,5 +1,7 @@
 import { Link, useLocation } from "react-router"
 
+import { navigation } from "@/components/layout/navigation"
+import { BrandMark } from "@/components/shared/brand-mark"
 import {
   Sidebar,
   SidebarContent,
@@ -11,16 +13,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { navigation } from "@/components/layout/navigation"
-import { BrandMark } from "@/components/shared/brand-mark"
 
 export function AppSidebar() {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 justify-center overflow-hidden px-4">
+    <Sidebar variant="inset" collapsible="icon">
+      <SidebarHeader className="h-16 justify-center overflow-hidden px-3">
         {/* Collapsed, the frame crops the logo down to its symbol. */}
         <div className="overflow-hidden group-data-[collapsible=icon]:w-8">
           <BrandMark inverted className="h-8" />
@@ -29,8 +29,10 @@ export function AppSidebar() {
       <SidebarContent>
         <nav aria-label="Main">
           {navigation.map((group) => (
-            <SidebarGroup key={group.label} className="px-3">
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel className="px-3 font-semibold tracking-wider text-sidebar-muted-foreground uppercase">
+                {group.label}
+              </SidebarGroupLabel>
               <SidebarMenu className="gap-1">
                 {group.items.map(({ path, label, icon: Icon }) => {
                   const isActive =
@@ -42,7 +44,7 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         isActive={isActive}
                         tooltip={label}
-                        className="h-10 gap-3 rounded-lg px-3 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:px-3! data-active:before:absolute data-active:before:inset-y-2.5 data-active:before:left-0 data-active:before:w-[3px] data-active:before:rounded-full data-active:before:bg-sidebar-primary"
+                        className="h-10 gap-3 rounded-lg px-3 text-sidebar-muted-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:px-3!"
                         render={
                           <Link
                             to={path}

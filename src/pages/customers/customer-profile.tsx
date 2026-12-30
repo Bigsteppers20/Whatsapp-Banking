@@ -1,23 +1,13 @@
-import { useEffect, useRef, type ComponentType } from "react"
+import type { ComponentType } from "react"
 import { UserXIcon } from "lucide-react"
-import {
-  Link,
-  Navigate,
-  useLocation,
-  useNavigate,
-  useParams,
-} from "react-router"
+import { Navigate, useLocation, useNavigate, useParams } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
-import { EmptyState, LoadError, PageSkeleton } from "@/components/shared/states"
-import { buttonVariants } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  CustomerNotFoundError,
-  getCustomerLabel,
-  type Customer,
-} from "@/customers/types"
+import { PersonAvatar } from "@/components/shared/person-avatar"
+import { RecordState } from "@/components/shared/record-state"
+import { SectionTabs } from "@/components/shared/section-tabs"
+import { TabsContent } from "@/components/ui/tabs"
+import { getCustomerLabel, type Customer } from "@/customers/types"
 import { useCustomer } from "@/customers/use-customers"
 import { getListLink } from "@/hooks/use-list-params"
 import { formatDateTime } from "@/lib/format"
@@ -70,17 +60,7 @@ export function CustomerProfilePage() {
   const query = useCustomer(customerId)
   const customer = query.data
 
-  const tabsRef = useRef<HTMLDivElement>(null)
-  const isLoaded = customer !== undefined
-
-  // On narrow screens the open tab can start out of view.
-  useEffect(() => {
-    tabsRef.current
-      ?.querySelector("[aria-selected=true]")
-      ?.scrollIntoView({ block: "nearest", inline: "center" })
-  }, [tab, isLoaded])
-
-  const parents = [{ label: "Customers", ...getListLink("/customers", state) }]
+  const listLink = { label: "Customers", ...getListLink("/customers", state) }
   const profilePath = `/customers/${customerId}`
 
   if (!tabs.some(({ value }) => value === tab)) {
@@ -88,50 +68,33 @@ export function CustomerProfilePage() {
   }
 
   if (!customer) {
-    const notFound = query.error instanceof CustomerNotFoundError
     return (
-      <PortalPage
-        title={notFound ? "Customer not found" : "Customer"}
-        parents={parents}
-      >
-        {notFound ? (
-          <Card className="py-0">
-            <EmptyState
-              icon={UserXIcon}
-              title="There is no customer at this address"
-              description="Check the link, or find the customer in the list."
-              action={
-                <Link
-                  to="/customers"
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  Back to customers
-                </Link>
-              }
-            />
-          </Card>
-        ) : query.isError ? (
-          <LoadError
-            title="Customer could not be loaded"
-            onRetry={() => void query.refetch()}
-          />
-        ) : (
-          <PageSkeleton />
-        )}
-      </PortalPage>
+      <RecordState
+        query={query}
+        record="customer"
+        icon={UserXIcon}
+        listLink={listLink}
+      />
     )
   }
 
   return (
     <PortalPage
       title={getCustomerLabel(customer)}
+      media={
+        <PersonAvatar
+          name={getCustomerLabel(customer)}
+          className="size-14 [&>span]:text-lg"
+        />
+      }
       subtitle={<Presence customer={customer} />}
-      parents={parents}
+      parents={[listLink]}
     >
-      <Tabs
-        className="gap-6"
+      <SectionTabs
+        label="Customer"
+        tabs={tabs}
         value={tab}
-        onValueChange={(value) =>
+        onChange={(value) =>
           // Replaces the entry, so Back leaves the profile in one step.
           navigate(
             value === INFORMATION ? profilePath : `${profilePath}/${value}`,
@@ -139,26 +102,12 @@ export function CustomerProfilePage() {
           )
         }
       >
-        {/* Scrolls sideways on narrow screens. */}
-        <div ref={tabsRef} className="overflow-x-auto border-b">
-          <TabsList variant="line" aria-label="Customer" className="gap-4 px-0">
-            {tabs.map(({ value, label }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="after:bg-primary group-data-horizontal/tabs:after:-bottom-[3px]"
-              >
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
         {tabs.map(({ value, Content }) => (
           <TabsContent key={value} value={value}>
             <Content customer={customer} />
           </TabsContent>
         ))}
-      </Tabs>
+      </SectionTabs>
     </PortalPage>
   )
 }

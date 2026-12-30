@@ -50,7 +50,7 @@ export function DataTable<T extends { id: string }>({
    */
   onOpenRow?: (row: T) => void
 }) {
-  const edges = "first:pl-4 last:pr-4"
+  const edges = "first:pl-6 last:pr-6"
   // The gap keeps numbers apart from the left-aligned column after them.
   const rightAligned = "pr-8 text-right"
 
@@ -66,7 +66,11 @@ export function DataTable<T extends { id: string }>({
             <TableHead
               key={header}
               aria-sort={isSortedDescending ? "descending" : undefined}
-              className={cn(edges, align === "right" && rightAligned)}
+              className={cn(
+                "text-xs text-muted-foreground",
+                edges,
+                align === "right" && rightAligned
+              )}
             >
               {header}
               {isSortedDescending && (
@@ -80,7 +84,7 @@ export function DataTable<T extends { id: string }>({
         {rows.map((row, index) => (
           <TableRow
             key={row.id}
-            className={cn("h-12", onOpenRow && "cursor-pointer")}
+            className={cn("h-14", onOpenRow && "cursor-pointer")}
             onClick={
               onOpenRow && ((event) => isRowClick(event) && onOpenRow(row))
             }

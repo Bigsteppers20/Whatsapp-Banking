@@ -1,7 +1,7 @@
 import { FileQuestionIcon } from "lucide-react"
 import { Navigate, useLocation, useNavigate, useParams } from "react-router"
 
-import { ComplaintNotFoundError, type Complaint } from "@/complaints/types"
+import type { Complaint } from "@/complaints/types"
 import { useComplaint } from "@/complaints/use-complaints"
 import { KeyValue } from "@/components/shared/key-value"
 import { EmptyState } from "@/components/shared/states"
@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { NotFoundError } from "@/lib/errors"
 import { formatDateTime } from "@/lib/format"
 import { UpdateComplaintForm } from "@/pages/complaints/update-complaint-form"
 
@@ -104,7 +105,7 @@ export function ComplaintDialog({ complaintId }: { complaintId: string }) {
             <UpdateComplaintForm complaint={complaint} onDone={close} />
           )
         ) : query.isError ? (
-          query.error instanceof ComplaintNotFoundError ? (
+          query.error instanceof NotFoundError ? (
             <EmptyState
               icon={FileQuestionIcon}
               title={`There is no complaint ${complaintId}`}

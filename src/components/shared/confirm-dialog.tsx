@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react"
+import { useState, type ReactElement, type ReactNode } from "react"
 
 import { SubmitButton } from "@/components/shared/submit-button"
 import {
@@ -19,16 +19,22 @@ type Question = {
   description: string
   action: string
   pendingAction: string
+  /** The button that changes nothing. Defaults to "Cancel". */
+  cancelLabel?: string
   isDestructive?: boolean
   /** The dialog stays open if this rejects. Say why with a toast. */
   onConfirm: () => Promise<unknown>
 }
 
-/** Asks before doing something that matters. `trigger` is the button. */
+/**
+ * Asks before doing something that matters. `trigger` is the button and
+ * `children` can hold a field that goes with the answer.
+ */
 export function ConfirmDialog({
   trigger,
+  children,
   ...question
-}: Question & { trigger: ReactElement }) {
+}: Question & { trigger: ReactElement; children?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
   // Fixed when it opens, so the words do not change while it closes.
@@ -61,8 +67,11 @@ export function ConfirmDialog({
           <AlertDialogTitle>{asked.title}</AlertDialogTitle>
           <AlertDialogDescription>{asked.description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
-          <AlertDialogCancel aria-disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel aria-disabled={pending}>
+            {asked.cancelLabel ?? "Cancel"}
+          </AlertDialogCancel>
           <SubmitButton
             type="button"
             variant={asked.isDestructive ? "destructive" : "default"}

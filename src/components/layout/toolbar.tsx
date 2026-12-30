@@ -7,10 +7,12 @@ import {
   LogOutIcon,
   MoonIcon,
   SlidersHorizontalIcon,
+  SmartphoneIcon,
   SunIcon,
 } from "lucide-react"
 
 import { useAuth } from "@/auth/auth-context"
+import { useCustomerPhone } from "@/components/layout/customer-phone-context"
 import { languages, useLanguage } from "@/components/layout/language-context"
 import { PersonAvatar } from "@/components/shared/person-avatar"
 import { useTheme } from "@/components/theme/theme-context"
@@ -41,6 +43,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import { isDemo } from "@/lib/demo-mode"
 
 export type PageLink = {
   label: string
@@ -96,6 +99,23 @@ function ThemeButton() {
   )
 }
 
+/** Left out on small screens, where the button on the Chat page is enough. */
+function CustomerPhoneButton() {
+  const { openPhone } = useCustomerPhone()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="rounded-full max-sm:hidden"
+      aria-label="Customer phone"
+      onClick={openPhone}
+    >
+      <SmartphoneIcon aria-hidden />
+    </Button>
+  )
+}
+
 // TODO: list real notifications once there is a source for them.
 function NotificationsButton() {
   return (
@@ -128,7 +148,7 @@ function AccountMenu() {
           aria-label="Account menu"
           className="ml-1 rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          <PersonAvatar name={user.name} />
+          <PersonAvatar name={user.name} className="size-8" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <div className="px-1.5 py-1.5 text-sm">
@@ -160,8 +180,8 @@ export function Toolbar({
   const parent = parents.at(-1)
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-1 px-4 md:px-8 lg:px-12">
+    <header className="sticky top-0 z-20 border-b bg-background md:rounded-t-2xl">
+      <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-1 px-4 md:px-8">
         <SidebarTrigger size="icon" className="-ml-2.5 rounded-full" />
         {parent && (
           <Link
@@ -190,6 +210,7 @@ export function Toolbar({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+        {isDemo && <CustomerPhoneButton />}
         <LanguageMenu />
         <ThemeButton />
         <NotificationsButton />

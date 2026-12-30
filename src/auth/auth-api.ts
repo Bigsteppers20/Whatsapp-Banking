@@ -15,6 +15,8 @@ export interface AuthApi {
   /** Returns a one-time token that allows a single password reset. */
   verifyResetCode(email: string, code: string): Promise<string>
   resetPassword(resetToken: string, password: string): Promise<void>
+  /** For the person who is logged in. */
+  changePassword(currentPassword: string, password: string): Promise<void>
 }
 
 /** Fills in the log in page while developing. Null in production builds. */
@@ -66,6 +68,13 @@ function createDemoApi(): AuthApi {
       password = next
       resetToken = null
     },
+    async changePassword(currentPassword, next) {
+      await wait()
+      if (currentPassword !== password) {
+        throw new AuthError("This password is incorrect")
+      }
+      password = next
+    },
   }
 }
 
@@ -80,6 +89,7 @@ const unconnectedApi: AuthApi = {
   sendResetCode: notConnected,
   verifyResetCode: notConnected,
   resetPassword: notConnected,
+  changePassword: notConnected,
 }
 
 export const authApi: AuthApi = isDemo ? createDemoApi() : unconnectedApi

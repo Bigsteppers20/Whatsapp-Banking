@@ -31,3 +31,6 @@ dist-ssr
 
 # Local editor tooling
 .github/modernize
+
+# Moodboard: pictures by other designers, for our own reference only
+docs/moodboard

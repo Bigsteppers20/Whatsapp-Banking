@@ -1,6 +1,12 @@
 import { useState } from "react"
 import { CalendarDaysIcon, SearchXIcon } from "lucide-react"
 
+import { appointmentsApi } from "@/appointments/appointments-api"
+import {
+  appointmentStatuses,
+  appointmentTypes,
+  type Appointment,
+} from "@/appointments/types"
 import { DataTable, type Column } from "@/components/shared/data-table"
 import { FilterSelect } from "@/components/shared/filter-select"
 import { SearchField } from "@/components/shared/search-field"
@@ -10,14 +16,7 @@ import { statusTone } from "@/components/shared/status-tone"
 import { TablePagination } from "@/components/shared/table-pagination"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { customersApi } from "@/customers/customers-api"
-import {
-  appointmentStatuses,
-  appointmentTypes,
-  platforms,
-  type Appointment,
-  type Customer,
-} from "@/customers/types"
+import { platforms, type Customer } from "@/customers/types"
 import { useCustomerHistory } from "@/customers/use-customers"
 import { formatDate, formatTime } from "@/lib/format"
 import { NoRecords } from "@/pages/customers/no-records"
@@ -30,12 +29,12 @@ const columns: Column<Appointment>[] = [
       <StatusBadge tone={statusTone[row.status]}>{row.status}</StatusBadge>
     ),
   },
-  { header: "Platform", cell: (row) => row.platform },
+  { header: "Platform", cell: (row) => row.platform ?? "–" },
   { header: "Date", cell: (row) => formatDate(row.startsAt) },
   {
     header: "Time",
     cell: (row) => (
-      <span className="font-mono text-xs">{formatTime(row.startsAt)}</span>
+      <span className="tabular-nums">{formatTime(row.startsAt)}</span>
     ),
   },
 ]
@@ -146,7 +145,7 @@ export function AppointmentsTab({ customer }: { customer: Customer }) {
   const query = useCustomerHistory(
     "appointments",
     customer.id,
-    customersApi.getAppointments
+    appointmentsApi.listForCustomer
   )
 
   return (

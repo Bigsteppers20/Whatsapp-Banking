@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Outlet, useOutletContext } from "react-router"
 
+import symbol from "@/assets/inlaks-symbol.png"
 import { BrandMark } from "@/components/shared/brand-mark"
 
 /**
@@ -14,29 +15,44 @@ type AuthOutletContext = {
   setResetFlow: (flow: ResetFlow) => void
 }
 
+/** The brand panel, on wide screens only. */
+function GlassPanel() {
+  return (
+    <aside className="fluted-glass hidden w-[42%] max-w-2xl flex-col justify-end rounded-2xl p-6 lg:flex">
+      <span aria-hidden className="fluted-glass-refraction" />
+      <div className="glass-card flex flex-col items-center gap-6 px-6 py-10 text-center">
+        <span className="rounded-2xl bg-white p-3 shadow-sm">
+          <img src={symbol} alt="" className="size-10" />
+        </span>
+        <p className="max-w-sm text-3xl leading-tight font-semibold tracking-tight text-balance">
+          Every customer conversation,{" "}
+          <span className="text-inlaks-navy-400">in one place.</span>
+        </p>
+      </div>
+    </aside>
+  )
+}
+
 export function AuthLayout() {
   const [resetFlow, setResetFlow] = useState<ResetFlow>({})
 
   return (
-    <div className="flex min-h-svh flex-col lg:flex-row">
-      <div className="relative overflow-hidden surface-night lg:w-1/2">
-        <div aria-hidden className="absolute inset-0 glow-brand" />
-        <div aria-hidden className="absolute inset-0 dot-grid" />
-        <div className="relative flex h-full flex-col justify-between gap-10 p-6 sm:p-10 lg:p-14">
-          <BrandMark inverted className="h-10 self-start lg:h-12" />
-          <p className="max-w-lg font-serif text-4xl leading-tight text-balance lg:text-6xl lg:leading-[1.05]">
-            Every customer conversation, in one place.
-          </p>
-          <p className="text-sm text-sidebar-foreground/70 max-lg:hidden">
-            WhatsApp Banking back office
-          </p>
-        </div>
+    <div className="flex min-h-svh gap-3 bg-card lg:bg-background lg:p-4">
+      <GlassPanel />
+      <div className="flex min-w-0 flex-1 flex-col bg-card p-6 lg:rounded-2xl lg:px-8 lg:shadow-xs lg:ring-1 lg:ring-border">
+        <header>
+          <BrandMark className="h-9 dark:hidden" />
+          <BrandMark inverted className="hidden h-9 dark:block" />
+        </header>
+        <main className="flex flex-1 items-center justify-center py-10">
+          <Outlet
+            context={{ resetFlow, setResetFlow } satisfies AuthOutletContext}
+          />
+        </main>
+        <footer className="text-xs text-muted-foreground">
+          WhatsApp Banking back office
+        </footer>
       </div>
-      <main className="flex flex-1 items-start justify-center px-6 py-10 lg:items-center">
-        <Outlet
-          context={{ resetFlow, setResetFlow } satisfies AuthOutletContext}
-        />
-      </main>
     </div>
   )
 }

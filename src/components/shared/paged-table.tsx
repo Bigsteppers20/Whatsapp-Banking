@@ -69,7 +69,7 @@ export function PagedTable<T extends { id: string }>({
               }
             />
           ) : (
-            <EmptyState {...empty} />
+            <EmptyState isAwaiting {...empty} />
           )}
           {(total > 0 || isFiltered) && (
             <TablePagination

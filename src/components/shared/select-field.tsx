@@ -1,3 +1,4 @@
+import { FieldMessage } from "@/components/shared/text-field"
 import { Field, FieldLabel } from "@/components/ui/field"
 import {
   Select,
@@ -7,24 +8,42 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-/** A choice in a form. Always has a value, so it needs no error. */
+/** A choice in a form. Without a `defaultValue` it starts with nothing chosen. */
 export function SelectField({
   id,
   label,
   options,
   defaultValue,
+  placeholder,
+  error,
+  onChange,
 }: {
   id: string
   label: string
   options: readonly string[]
-  defaultValue: string
+  defaultValue?: string
+  placeholder?: string
+  error?: string
+  /** For when something else on the form depends on the choice. */
+  onChange?: (value: string) => void
 }) {
+  const errorId = `${id}-error`
+
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select id={id} name={id} defaultValue={defaultValue}>
-        <SelectTrigger className="w-full">
-          <SelectValue />
+      <Select
+        id={id}
+        name={id}
+        defaultValue={defaultValue}
+        onValueChange={(next) => next !== null && onChange?.(next)}
+      >
+        <SelectTrigger
+          className="w-full"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+        >
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false} align="start">
           {options.map((option) => (
@@ -34,6 +53,7 @@ export function SelectField({
           ))}
         </SelectContent>
       </Select>
+      {error && <FieldMessage id={errorId} message={error} />}
     </Field>
   )
 }
