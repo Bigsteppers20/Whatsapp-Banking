@@ -1,14 +1,18 @@
+import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
 
+import { IconTile } from "@/components/shared/icon-tile"
 import { Card, CardContent } from "@/components/ui/card"
 
 /** One number that matters. With `to`, the whole card is a link. */
 export function KpiCard({
+  icon,
   label,
   value,
   description,
   to,
 }: {
+  icon: LucideIcon
   label: string
   value: number
   description: string
@@ -22,19 +26,25 @@ export function KpiCard({
       }
     >
       <CardContent className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">
-          {to ? (
-            <Link to={to} className="outline-none after:absolute after:inset-0">
-              {label}
-            </Link>
-          ) : (
-            label
-          )}
-        </h2>
-        <p className="text-3xl font-semibold tabular-nums">
+        <div className="flex items-center gap-3">
+          <IconTile icon={icon} />
+          <h2 className="font-medium">
+            {to ? (
+              <Link
+                to={to}
+                className="outline-none after:absolute after:inset-0"
+              >
+                {label}
+              </Link>
+            ) : (
+              label
+            )}
+          </h2>
+        </div>
+        <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
           {value.toLocaleString("en")}
         </p>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground">{description}</p>
       </CardContent>
     </Card>
   )

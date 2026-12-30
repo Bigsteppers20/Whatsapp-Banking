@@ -1,5 +1,11 @@
 import { useState } from "react"
-import { CheckIcon, PencilIcon, XIcon } from "lucide-react"
+import {
+  CheckIcon,
+  CreditCardIcon,
+  PencilIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react"
 import { Link, useLocation, useParams } from "react-router"
 
 import type { CardRequest } from "@/card-requests/types"
@@ -11,6 +17,7 @@ import {
 import { PortalPage } from "@/components/layout/portal-page"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DetailsCard } from "@/components/shared/details-card"
+import { IconTile } from "@/components/shared/icon-tile"
 import { KeyValue } from "@/components/shared/key-value"
 import { RecordState } from "@/components/shared/record-state"
 import { StatusBadge } from "@/components/shared/status"
@@ -93,6 +100,7 @@ export function CardRequestDetailPage() {
   return (
     <PortalPage
       title="Card request details"
+      media={<IconTile icon={CreditCardIcon} className="size-14 rounded-xl" />}
       subtitle="Manage and view card request information"
       parents={[listLink]}
     >
@@ -117,7 +125,7 @@ export function CardRequestDetailPage() {
           </CardContent>
         </Card>
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <DetailsCard title="Customer information">
+          <DetailsCard icon={UserIcon} title="Customer information">
             <KeyValue label="Full name">
               {customerId ? (
                 <TextLink to={`/customers/${customerId}`}>
@@ -131,7 +139,7 @@ export function CardRequestDetailPage() {
               <span className="tabular-nums">{request.phone}</span>
             </KeyValue>
           </DetailsCard>
-          <DetailsCard title="Card details">
+          <DetailsCard icon={CreditCardIcon} title="Card details">
             <KeyValue label="Card type">{request.cardType}</KeyValue>
             <KeyValue label="Monthly income">
               <span className="tabular-nums">

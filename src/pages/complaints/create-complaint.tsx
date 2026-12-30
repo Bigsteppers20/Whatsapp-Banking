@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { useLocation, useNavigate } from "react-router"
+import { FlagIcon } from "lucide-react"
 
 import { severities, type Severity } from "@/complaints/types"
 import { useCreateComplaint } from "@/complaints/use-complaints"
@@ -73,7 +74,7 @@ export function CreateComplaintPage() {
           onChange={chooseCustomer}
           errors={errors}
         />
-        <FormSection title="Complaint">
+        <FormSection icon={FlagIcon} title="Complaint">
           <FieldRow>
             <SelectField
               id="severity"

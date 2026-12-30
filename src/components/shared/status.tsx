@@ -34,9 +34,22 @@ const toneIcons: Record<Tone, LucideIcon> = {
 export function StatusBadge({
   tone,
   className,
+  children,
   ...props
 }: Omit<ComponentProps<typeof Badge>, "variant"> & { tone: Tone }) {
-  return <Badge className={cn(toneClasses[tone], className)} {...props} />
+  const isStatus = tone !== "brand" && tone !== "neutral"
+
+  return (
+    <Badge
+      className={cn("h-6 px-2.5", toneClasses[tone], className)}
+      {...props}
+    >
+      {isStatus && (
+        <span aria-hidden className="size-1.5 rounded-full bg-current" />
+      )}
+      {children}
+    </Badge>
+  )
 }
 
 export function Banner({

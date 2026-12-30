@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { Trash2Icon } from "lucide-react"
+import { BotIcon, Trash2Icon, WrenchIcon } from "lucide-react"
 import { Link, Navigate, useNavigate } from "react-router"
 
 import { agentTools, type AgentBot } from "@/agent-bot/types"
@@ -11,13 +11,13 @@ import {
 import { PortalPage } from "@/components/layout/portal-page"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { FieldRow } from "@/components/shared/form-card"
+import { SectionHeader } from "@/components/shared/section-header"
 import { Loadable, PageSkeleton } from "@/components/shared/states"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { SwitchField } from "@/components/shared/switch-field"
 import { TextField } from "@/components/shared/text-field"
-import { H4 } from "@/components/typography"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   focusFirstError,
   getText,
@@ -69,9 +69,7 @@ function EditForm({ agentBot }: { agentBot: AgentBot }) {
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
       <Card>
-        <CardHeader>
-          <H4>Agent information</H4>
-        </CardHeader>
+        <SectionHeader icon={BotIcon} title="Agent information" />
         <CardContent>
           <FieldRow>
             <TextField
@@ -107,9 +105,7 @@ function EditForm({ agentBot }: { agentBot: AgentBot }) {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader>
-          <H4>Agent tools</H4>
-        </CardHeader>
+        <SectionHeader icon={WrenchIcon} title="Agent tools" />
         <CardContent>
           <ul className="grid gap-x-8 lg:grid-cols-2">
             {agentTools.map(({ id, settingName, description }) => (

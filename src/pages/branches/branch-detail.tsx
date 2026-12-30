@@ -1,4 +1,10 @@
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import {
+  ListChecksIcon,
+  MapPinIcon,
+  PencilIcon,
+  PhoneIcon,
+  Trash2Icon,
+} from "lucide-react"
 import {
   Link,
   Navigate,
@@ -12,13 +18,14 @@ import { useBranch, useDeleteBranch } from "@/branches/use-branches"
 import { PortalPage } from "@/components/layout/portal-page"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { DetailsCard } from "@/components/shared/details-card"
+import { IconTile } from "@/components/shared/icon-tile"
 import { KeyValue } from "@/components/shared/key-value"
 import { RecordState } from "@/components/shared/record-state"
+import { SectionHeader } from "@/components/shared/section-header"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
-import { H4 } from "@/components/typography"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { getListLink } from "@/hooks/use-list-params"
 import { EditBranchDialog } from "@/pages/branches/edit-branch-dialog"
 
@@ -84,6 +91,7 @@ export function BranchDetailPage() {
   return (
     <PortalPage
       title={branch.name}
+      media={<IconTile icon={MapPinIcon} className="size-14 rounded-xl" />}
       subtitle="Manage and view branch information"
       parents={[listLink]}
       actions={
@@ -114,14 +122,14 @@ export function BranchDetailPage() {
           ID: {branch.id}
         </p>
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <DetailsCard title="Location information">
+          <DetailsCard icon={MapPinIcon} title="Location information">
             <KeyValue label="Address">{branch.address}</KeyValue>
             <KeyValue label="City">{branch.city}</KeyValue>
             <KeyValue label="Coordinates">
               <span className="tabular-nums">{formatCoordinates(branch)}</span>
             </KeyValue>
           </DetailsCard>
-          <DetailsCard title="Contact information">
+          <DetailsCard icon={PhoneIcon} title="Contact information">
             <KeyValue label="Phone number">
               <span className="tabular-nums">{branch.phone}</span>
             </KeyValue>
@@ -129,9 +137,7 @@ export function BranchDetailPage() {
           </DetailsCard>
         </div>
         <Card>
-          <CardHeader>
-            <H4>Services</H4>
-          </CardHeader>
+          <SectionHeader icon={ListChecksIcon} title="Services" />
           <CardContent>
             <ul className="flex flex-wrap gap-2">
               {branch.services.map((service) => (

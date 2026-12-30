@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { useLocation, useNavigate } from "react-router"
+import { CalendarIcon } from "lucide-react"
 
 import { appointmentTypes, type AppointmentType } from "@/appointments/types"
 import { useCreateAppointment } from "@/appointments/use-appointments"
@@ -84,7 +85,7 @@ export function CreateAppointmentPage() {
           onChange={chooseCustomer}
           errors={errors}
         />
-        <FormSection title="Appointment">
+        <FormSection icon={CalendarIcon} title="Appointment">
           <FieldRow>
             <TextField
               id="date"

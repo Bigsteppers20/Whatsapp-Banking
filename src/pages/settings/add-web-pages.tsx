@@ -4,11 +4,12 @@ import { Link, useNavigate } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
 import { IconButton } from "@/components/shared/icon-button"
+import { SectionHeader } from "@/components/shared/section-header"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { TextField } from "@/components/shared/text-field"
-import { H4, Muted } from "@/components/typography"
+import { Muted } from "@/components/typography"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { useAddWebPages } from "@/knowledge/use-knowledge"
 import { isWebUrl } from "@/lib/form"
 import { TipsCard } from "@/pages/settings/tips-card"
@@ -93,9 +94,7 @@ export function AddWebPagesPage() {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
         <Card>
-          <CardHeader>
-            <H4>Web page URLs</H4>
-          </CardHeader>
+          <SectionHeader icon={GlobeIcon} title="Web page URLs" />
           <CardContent className="flex flex-col gap-4">
             <form
               noValidate

@@ -1,16 +1,16 @@
 import { useState } from "react"
-import { FileTextIcon, UploadIcon, XIcon } from "lucide-react"
+import { FileTextIcon, FileUpIcon, UploadIcon, XIcon } from "lucide-react"
 import { Link, useNavigate } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
 import { FileDrop, hasFileType } from "@/components/shared/file-drop"
 import { IconButton } from "@/components/shared/icon-button"
+import { SectionHeader } from "@/components/shared/section-header"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone, type Status } from "@/components/shared/status-tone"
 import { SubmitButton } from "@/components/shared/submit-button"
-import { H4 } from "@/components/typography"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { documentTypes, MAX_DOCUMENT_BYTES } from "@/knowledge/types"
 import { useUploadDocuments } from "@/knowledge/use-knowledge"
@@ -184,9 +184,7 @@ export function AddDocumentsPage() {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
         <Card>
-          <CardHeader>
-            <H4>Document upload</H4>
-          </CardHeader>
+          <SectionHeader icon={FileUpIcon} title="Document upload" />
           <CardContent className="flex flex-col gap-4">
             <FileDrop
               id="documents"

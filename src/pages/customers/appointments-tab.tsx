@@ -34,7 +34,7 @@ const columns: Column<Appointment>[] = [
   {
     header: "Time",
     cell: (row) => (
-      <span className="font-mono text-xs">{formatTime(row.startsAt)}</span>
+      <span className="tabular-nums">{formatTime(row.startsAt)}</span>
     ),
   },
 ]

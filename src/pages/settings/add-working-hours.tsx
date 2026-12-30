@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
+import { CalendarDaysIcon, ClockIcon, LightbulbIcon } from "lucide-react"
 
 import { PortalPage } from "@/components/layout/portal-page"
+import { SectionHeader } from "@/components/shared/section-header"
 import { Loadable, PageSkeleton } from "@/components/shared/states"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { TimeRangeFields } from "@/components/shared/time-range-fields"
-import { H4 } from "@/components/typography"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -132,9 +133,10 @@ function WeekForm({ saved }: { saved: WorkingDay[] }) {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <H4>Apply business hours (Mon–Fri)</H4>
-          </CardHeader>
+          <SectionHeader
+            icon={ClockIcon}
+            title="Apply business hours (Mon–Fri)"
+          />
           <CardContent className="flex flex-wrap items-start gap-2">
             <TimeRangeFields
               id="business-hours"
@@ -149,9 +151,7 @@ function WeekForm({ saved }: { saved: WorkingDay[] }) {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <H4>Need help?</H4>
-          </CardHeader>
+          <SectionHeader icon={LightbulbIcon} title="Need help?" />
           <CardContent className="text-muted-foreground">
             Configure your business hours to let customers know when they can
             expect responses.
@@ -159,9 +159,7 @@ function WeekForm({ saved }: { saved: WorkingDay[] }) {
         </Card>
       </div>
       <Card>
-        <CardHeader>
-          <H4>Weekly schedule</H4>
-        </CardHeader>
+        <SectionHeader icon={CalendarDaysIcon} title="Weekly schedule" />
         <CardContent>
           <ul>
             {week.map((hours) => (

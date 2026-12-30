@@ -22,8 +22,8 @@ export function AuthForm({
   usePageTitle(title)
 
   return (
-    <form noValidate className="flex w-full max-w-md flex-col gap-5" {...props}>
-      <div className="mb-2 flex flex-col gap-2">
+    <form noValidate className="flex w-full max-w-sm flex-col gap-5" {...props}>
+      <div className="mb-2 flex flex-col items-center gap-2 text-center">
         {icon}
         <H1>{title}</H1>
         <Muted>{description}</Muted>

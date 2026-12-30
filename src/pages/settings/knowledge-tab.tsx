@@ -191,6 +191,7 @@ function KnowledgeTable({
               />
             ) : (
               <EmptyState
+                isAwaiting
                 icon={kind === "documents" ? FileTextIcon : GlobeIcon}
                 title={`No ${records} found`}
                 description={emptyDescriptions[kind]}

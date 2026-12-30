@@ -7,7 +7,7 @@ import { LanguageProvider } from "@/components/layout/language-context"
 import { SidebarProvider } from "@/components/ui/sidebar"
 
 const sidebarWidths = {
-  "--sidebar-width": "17rem",
+  "--sidebar-width": "16rem",
   "--sidebar-width-icon": "4rem",
 } as CSSProperties
 
@@ -29,9 +29,13 @@ export function AppLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <SidebarProvider defaultOpen={readSidebarOpen()} style={sidebarWidths}>
+        <SidebarProvider
+          defaultOpen={readSidebarOpen()}
+          style={sidebarWidths}
+          className="bg-sidebar-surface"
+        >
           <AppSidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-2xl">
             <Outlet />
           </div>
         </SidebarProvider>

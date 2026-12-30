@@ -1,21 +1,22 @@
 import type { ReactNode } from "react"
+import type { LucideIcon } from "lucide-react"
 
-import { H4 } from "@/components/typography"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { SectionHeader } from "@/components/shared/section-header"
+import { Card, CardContent } from "@/components/ui/card"
 
 /** A titled card of `KeyValue` rows. */
 export function DetailsCard({
+  icon,
   title,
   children,
 }: {
+  icon: LucideIcon
   title: string
   children: ReactNode
 }) {
   return (
     <Card>
-      <CardHeader>
-        <H4>{title}</H4>
-      </CardHeader>
+      <SectionHeader icon={icon} title={title} />
       <CardContent>
         <dl>{children}</dl>
       </CardContent>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { CreditCardIcon } from "lucide-react"
 
 import {
   cardTypes,
@@ -100,7 +101,7 @@ export function CardRequestForm({
         initial={initial}
         errors={errors}
       />
-      <FormSection title="Card request">
+      <FormSection icon={CreditCardIcon} title="Card request">
         <FieldRow>
           <SelectField
             id="cardType"

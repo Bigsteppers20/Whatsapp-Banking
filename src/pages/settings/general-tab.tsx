@@ -1,16 +1,18 @@
 import { useState, type ReactNode } from "react"
+import { GlobeIcon } from "lucide-react"
 
 import { useAuth } from "@/auth/auth-context"
 import { languages, useLanguage } from "@/components/layout/language-context"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { PersonAvatar } from "@/components/shared/person-avatar"
+import { SectionHeader } from "@/components/shared/section-header"
 import { Loadable, PageSkeleton } from "@/components/shared/states"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { H4 } from "@/components/typography"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   Select,
   SelectContent,
@@ -133,9 +135,7 @@ function Preferences({ preferences }: Pick<Settings, "preferences">) {
       }}
     >
       <Card>
-        <CardHeader>
-          <H4>Localization</H4>
-        </CardHeader>
+        <SectionHeader icon={GlobeIcon} title="Localization" />
         <CardContent>
           <PreferenceRow
             id="language"

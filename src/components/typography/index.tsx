@@ -4,22 +4,35 @@ import { cn } from "cn"
 export function H1({ className, ...props }: ComponentProps<"h1">) {
   return (
     <h1
-      className={cn("text-4xl font-extrabold tracking-tight", className)}
+      className={cn(
+        "text-3xl font-semibold tracking-tight text-balance",
+        className
+      )}
       {...props}
     />
   )
 }
 
 export function H2({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 className={cn("text-2xl font-semibold", className)} {...props} />
+  return (
+    <h2
+      className={cn("text-2xl font-semibold tracking-tight", className)}
+      {...props}
+    />
+  )
 }
 
 export function H3({ className, ...props }: ComponentProps<"h3">) {
-  return <h3 className={cn("text-xl font-semibold", className)} {...props} />
+  return (
+    <h3
+      className={cn("text-xl font-semibold tracking-tight", className)}
+      {...props}
+    />
+  )
 }
 
 export function H4({ className, ...props }: ComponentProps<"h4">) {
-  return <h4 className={cn("text-lg font-semibold", className)} {...props} />
+  return <h4 className={cn("text-base font-semibold", className)} {...props} />
 }
 
 export function Lead({ className, ...props }: ComponentProps<"p">) {
@@ -38,10 +51,14 @@ export function Muted({ className, ...props }: ComponentProps<"p">) {
   )
 }
 
+/** Names a group in small capitals. */
 export function Eyebrow({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
-      className={cn("text-sm font-medium text-muted-foreground", className)}
+      className={cn(
+        "text-xs font-semibold tracking-wider text-muted-foreground uppercase",
+        className
+      )}
       {...props}
     />
   )

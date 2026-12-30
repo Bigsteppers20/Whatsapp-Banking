@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react"
-import { LockIcon } from "lucide-react"
+import { LockIcon, LockKeyholeIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { authApi, AuthError } from "@/auth/auth-api"
 import { useAuth } from "@/auth/auth-context"
 import { checkNewPassword } from "@/auth/password"
+import { SectionHeader } from "@/components/shared/section-header"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { TextField } from "@/components/shared/text-field"
-import { H4 } from "@/components/typography"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { focusFirstError, type FieldErrors } from "@/lib/form"
 
 export function SecurityTab() {
@@ -57,9 +57,7 @@ export function SecurityTab() {
 
   return (
     <Card className="max-w-md">
-      <CardHeader>
-        <H4>Change password</H4>
-      </CardHeader>
+      <SectionHeader icon={LockKeyholeIcon} title="Change password" />
       <CardContent>
         <form
           noValidate

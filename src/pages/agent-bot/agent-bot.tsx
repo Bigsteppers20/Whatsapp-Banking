@@ -1,14 +1,20 @@
 import type { ReactNode } from "react"
-import { BotOffIcon, MessageCircleIcon, PencilIcon } from "lucide-react"
+import {
+  BotOffIcon,
+  MessageCircleIcon,
+  PencilIcon,
+  WrenchIcon,
+} from "lucide-react"
 import { Link } from "react-router"
 
 import { agentTools, type AgentBot } from "@/agent-bot/types"
 import { useAgentBot } from "@/agent-bot/use-agent-bot"
 import { PortalPage } from "@/components/layout/portal-page"
+import { SectionHeader } from "@/components/shared/section-header"
 import { EmptyState, Loadable, PageSkeleton } from "@/components/shared/states"
-import { H3, H4 } from "@/components/typography"
+import { H3 } from "@/components/typography"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { formatDate } from "@/lib/format"
 import { AgentBotAvatar } from "@/pages/agent-bot/agent-bot-avatar"
 
@@ -63,9 +69,7 @@ function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader>
-          <H4>Available tools</H4>
-        </CardHeader>
+        <SectionHeader icon={WrenchIcon} title="Available tools" />
         <CardContent>
           {tools.length > 0 ? (
             <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4">

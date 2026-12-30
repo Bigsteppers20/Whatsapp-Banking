@@ -28,7 +28,7 @@ function AttachedFile({ file }: { file: ChatFile }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="flex min-w-0 items-center gap-3 rounded-lg outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-w-0 items-center gap-3 rounded-lg outline-none hover:underline focus-visible:ring-2 focus-visible:ring-current"
     >
       {isImage ? (
         <img src={url} alt={name} className="h-40 max-w-full rounded-lg" />
@@ -37,9 +37,7 @@ function AttachedFile({ file }: { file: ChatFile }) {
           <FileTextIcon aria-hidden className="size-5 shrink-0" />
           <span className="min-w-0">
             <span className="block font-medium break-all">{name}</span>
-            <span className="block text-xs text-muted-foreground">
-              {formatFileSize(size)}
-            </span>
+            <span className="block text-xs">{formatFileSize(size)}</span>
           </span>
         </>
       )}
@@ -61,6 +59,8 @@ function Message({
   const fromCustomer = author === "customer"
   const isOwnSide = fromCustomer === asCustomer
   const isYou = asCustomer && fromCustomer
+  // A person on this side of the chat stands out from the bot.
+  const isSolid = isYou || author === "staff"
 
   return (
     <li
@@ -71,9 +71,13 @@ function Message({
     >
       <div
         className={cn(
-          "flex max-w-full flex-col gap-2 rounded-xl px-4 py-2.5 break-words",
-          fromCustomer ? "border bg-card" : "bg-primary-tint",
-          author === "staff" && "ring-1 ring-primary/40"
+          "flex max-w-full flex-col gap-2 rounded-2xl px-4 py-2.5 break-words",
+          isOwnSide ? "rounded-br-md" : "rounded-bl-md",
+          isSolid
+            ? "bg-primary text-primary-foreground"
+            : fromCustomer
+              ? "border bg-card"
+              : "bg-bubble"
         )}
       >
         {file && <AttachedFile file={file} />}
@@ -153,14 +157,14 @@ export function Messages({
           ref.current?.focus({ preventScroll: true })
         }
       }}
-      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-background p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       {messages.length === 0 && !hasMore && (
         <Muted>There are no messages yet.</Muted>
       )}
       {[...days].map((day) => (
         <section key={day} className="flex flex-col gap-4">
-          <h5 className="text-center text-xs text-muted-foreground">
+          <h5 className="self-center rounded-full border bg-card px-3 py-1 text-xs font-normal text-muted-foreground">
             {formatDay(day)}
           </h5>
           <ol className="flex flex-col gap-4">

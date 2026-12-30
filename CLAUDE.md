@@ -18,7 +18,7 @@ Follow Customers and Complaints:
 - `src/<section>/`: `types.ts`, `<section>-api.ts`, `demo-<section>.ts` (sample data from the canvas) and `use-<section>.ts` (queries, saves and toasts).
 - `src/pages/<section>/`: the pages. Add the route in `src/App.tsx`.
 - Sample data is used only when `isDemo` is true. Otherwise the service refuses, so pages show "could not be loaded".
-- Reuse what is in `src/components/shared`. Lists: `PagedTable`, `useListParams`, `FilterSelect`, `FilterTabs`, `SearchField`. Forms: `FormCard`, `TextField`, `SelectField`, `PhoneField`, `SwitchField`, `FileDrop`. Record pages: `DetailsCard`, `KeyValue`, `RecordState`. Also `SectionTabs`, `ConfirmDialog`, `IconButton`, `KpiCard`.
+- Reuse what is in `src/components/shared`. Lists: `PagedTable`, `useListParams`, `FilterSelect`, `FilterTabs`, `SearchField`. Forms: `FormCard`, `TextField`, `SelectField`, `PhoneField`, `SwitchField`, `FileDrop`. Record pages: `DetailsCard`, `KeyValue`, `RecordState`. Icons and people: `IconTile`, `SectionHeader`, `PersonCell`. Also `SectionTabs`, `ConfirmDialog`, `IconButton`, `KpiCard`.
 - Search text stays out of the address, because it can hold names and phone numbers.
 - Leave out the canvas's bulk checkboxes: no bulk action exists.
 - Dates look like `10 Dec 2026, 15:36`.

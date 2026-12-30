@@ -1,8 +1,9 @@
-import { PencilIcon, Trash2Icon } from "lucide-react"
+import { PackageIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { Link, useLocation, useNavigate, useParams } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
 import { DetailsCard } from "@/components/shared/details-card"
+import { IconTile } from "@/components/shared/icon-tile"
 import { KeyValue } from "@/components/shared/key-value"
 import { RecordState } from "@/components/shared/record-state"
 import { StatusBadge } from "@/components/shared/status"
@@ -10,6 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { getListLink } from "@/hooks/use-list-params"
 import { formatMoney } from "@/lib/format"
 import { DeleteProduct } from "@/pages/products/delete-product"
+import { figureIcons } from "@/pages/products/figure-icons"
 import { productFigures } from "@/products/types"
 import { useProduct } from "@/products/use-products"
 
@@ -28,6 +30,7 @@ export function ProductDetailPage() {
   return (
     <PortalPage
       title={product.name}
+      media={<IconTile icon={PackageIcon} className="size-14 rounded-xl" />}
       parents={[listLink]}
       actions={
         <>
@@ -66,14 +69,14 @@ export function ProductDetailPage() {
           <StatusBadge tone="neutral">{product.category}</StatusBadge>
         </div>
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <DetailsCard title="Basic information">
+          <DetailsCard icon={PackageIcon} title="Basic information">
             <KeyValue label="Product name">{product.name}</KeyValue>
             <KeyValue label="Product type">{product.type}</KeyValue>
             <KeyValue label="Category">{product.category}</KeyValue>
             <KeyValue label="Interest rate">{product.interestRate}%</KeyValue>
           </DetailsCard>
           {productFigures.map(({ title, fields }) => (
-            <DetailsCard key={title} title={title}>
+            <DetailsCard key={title} icon={figureIcons[title]} title={title}>
               {fields.map(({ name, label, unit }) => (
                 <KeyValue key={name} label={label}>
                   <span className="tabular-nums">

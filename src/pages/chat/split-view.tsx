@@ -16,7 +16,7 @@ import { NotFoundError } from "@/lib/errors"
 import { capitalize } from "@/lib/format"
 
 /** Fills the window below the page title and tabs. */
-export const panelHeight = "h-[calc(100svh-18rem)] min-h-120"
+export const panelHeight = "h-[calc(100svh-17rem)] min-h-120"
 
 function BackLink({ label, ...props }: LinkProps & { label: string }) {
   const ref = useRef<HTMLAnchorElement>(null)
@@ -61,7 +61,7 @@ export function SplitView({
 }) {
   return (
     <div className="@container">
-      <div className="grid gap-4 @3xl:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid gap-4 @3xl:grid-cols-[20rem_minmax(0,1fr)]">
         <div className={children ? "hidden @3xl:block" : undefined}>{list}</div>
         {children ? (
           <div className="flex min-w-0 flex-col gap-2">
@@ -92,6 +92,7 @@ export function NothingOpen({
       )}
     >
       <EmptyState
+        isAwaiting
         icon={MessageCircleIcon}
         title={title}
         description={description}

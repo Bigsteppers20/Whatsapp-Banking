@@ -56,7 +56,7 @@ function Message({
           </p>
           <time
             dateTime={message.sentAt}
-            className="font-mono text-xs text-muted-foreground"
+            className="text-xs text-muted-foreground tabular-nums"
           >
             {formatDateTime(message.sentAt)}
           </time>

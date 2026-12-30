@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { PackageIcon } from "lucide-react"
 
 import type { PageLink } from "@/components/layout/toolbar"
 import { FieldRow, FormCard, FormSection } from "@/components/shared/form-card"
@@ -10,6 +11,7 @@ import {
   parseNumber,
   type FieldErrors,
 } from "@/lib/form"
+import { figureIcons } from "@/pages/products/figure-icons"
 import {
   productCategories,
   productFigures,
@@ -84,7 +86,7 @@ export function ProductForm({
       pending={pending}
       onSubmit={handleSubmit}
     >
-      <FormSection title="Basic information">
+      <FormSection icon={PackageIcon} title="Basic information">
         <FieldRow>
           <TextField
             id="name"
@@ -117,7 +119,7 @@ export function ProductForm({
         </FieldRow>
       </FormSection>
       {productFigures.map(({ title, fields }) => (
-        <FormSection key={title} title={title}>
+        <FormSection key={title} icon={figureIcons[title]} title={title}>
           <FieldRow>
             {fields.map(({ name, label, unit }) => (
               <TextField

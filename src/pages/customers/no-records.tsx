@@ -18,6 +18,7 @@ export function NoRecords({
   return (
     <Card className="py-0">
       <EmptyState
+        isAwaiting
         icon={icon}
         title={`No ${records} found for this customer`}
         description={`Any ${records} for ${getCustomerLabel(customer)} will show here.`}

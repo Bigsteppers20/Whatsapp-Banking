@@ -12,16 +12,19 @@ export function BarList({
   max: number
 }) {
   return (
-    <ul className="flex flex-col gap-4 text-sm">
+    <ul className="flex h-full flex-col justify-between gap-5 text-sm">
       {bars.map(({ name, value, label }) => (
-        <li key={name} className="flex flex-col gap-1.5">
+        <li key={name} className="flex flex-col gap-2">
           <div className="flex justify-between gap-4">
             <span>{name}</span>
             <span className="font-medium tabular-nums">{label}</span>
           </div>
-          <div aria-hidden className="h-2 overflow-hidden rounded-sm bg-muted">
+          <div
+            aria-hidden
+            className="h-2 overflow-hidden rounded-full bg-muted"
+          >
             <div
-              className="h-full rounded-sm bg-chart-1"
+              className="h-full rounded-full bg-chart-1"
               style={{ width: `${max > 0 ? (value / max) * 100 : 0}%` }}
             />
           </div>
@@ -45,7 +48,10 @@ export function SentimentChart({ sentiment }: Pick<MonthSummary, "sentiment">) {
 
   return (
     <div className="flex flex-col gap-4 text-sm">
-      <div aria-hidden className="flex h-3 gap-0.5 overflow-hidden rounded-sm">
+      <div
+        aria-hidden
+        className="flex h-3 gap-0.5 overflow-hidden rounded-full"
+      >
         {sentiments.map(({ key, color }) => (
           <div
             key={key}

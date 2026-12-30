@@ -5,6 +5,7 @@ import type { CustomerSummary } from "@/customers/types"
 import { getText, type FieldErrors } from "@/lib/form"
 import { formatPhone, isPhoneNumber } from "@/lib/phone"
 import { CustomerPicker } from "@/pages/customers/customer-picker"
+import { UserIcon } from "lucide-react"
 
 /** Who a new record is for. The id is null when they are not a customer. */
 export type CustomerDetails = {
@@ -64,7 +65,7 @@ export function CustomerSection({
   const other = initial?.customerId === null ? initial : undefined
 
   return (
-    <FormSection title="Customer">
+    <FormSection icon={UserIcon} title="Customer">
       <CustomerPicker id="customer" value={customer} onChange={onChange} />
       {/* A chosen customer fills these in, so they cannot disagree. */}
       <FieldRow key={customer?.id ?? "other"}>

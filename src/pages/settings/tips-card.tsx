@@ -1,5 +1,7 @@
-import { H4 } from "@/components/typography"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { LightbulbIcon } from "lucide-react"
+
+import { SectionHeader } from "@/components/shared/section-header"
+import { Card, CardContent } from "@/components/ui/card"
 
 /** Advice shown beside a form. A list of tips gets bullets. */
 export function TipsCard({
@@ -11,9 +13,7 @@ export function TipsCard({
 }) {
   return (
     <Card>
-      <CardHeader>
-        <H4>{title}</H4>
-      </CardHeader>
+      <SectionHeader icon={LightbulbIcon} title={title} />
       <CardContent className="flex flex-col gap-4">
         {tips.map((tip) => (
           <section key={tip.title} className="flex flex-col gap-1">

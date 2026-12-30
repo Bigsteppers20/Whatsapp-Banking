@@ -3,6 +3,7 @@ import { UserXIcon } from "lucide-react"
 import { Navigate, useLocation, useNavigate, useParams } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
+import { PersonAvatar } from "@/components/shared/person-avatar"
 import { RecordState } from "@/components/shared/record-state"
 import { SectionTabs } from "@/components/shared/section-tabs"
 import { TabsContent } from "@/components/ui/tabs"
@@ -80,6 +81,12 @@ export function CustomerProfilePage() {
   return (
     <PortalPage
       title={getCustomerLabel(customer)}
+      media={
+        <PersonAvatar
+          name={getCustomerLabel(customer)}
+          className="size-14 [&>span]:text-lg"
+        />
+      }
       subtitle={<Presence customer={customer} />}
       parents={[listLink]}
     >

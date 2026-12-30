@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { useLocation, useNavigate } from "react-router"
+import { ClockIcon, MapPinIcon, NavigationIcon, PhoneIcon } from "lucide-react"
 
 import { useCreateBranch } from "@/branches/use-branches"
 import { PortalPage } from "@/components/layout/portal-page"
@@ -54,7 +55,7 @@ export function CreateBranchPage() {
         pending={mutation.isPending}
         onSubmit={handleSubmit}
       >
-        <FormSection title="Branch">
+        <FormSection icon={MapPinIcon} title="Branch">
           <FieldRow>
             <TextField
               id="name"
@@ -73,7 +74,7 @@ export function CreateBranchPage() {
             />
           </FieldRow>
         </FormSection>
-        <FormSection title="Location">
+        <FormSection icon={NavigationIcon} title="Location">
           <FieldRow>
             <TextField
               id="address"
@@ -105,7 +106,7 @@ export function CreateBranchPage() {
             />
           </FieldRow>
         </FormSection>
-        <FormSection title="Contact">
+        <FormSection icon={PhoneIcon} title="Contact">
           <FieldRow>
             <TextField
               id="email"
@@ -122,7 +123,7 @@ export function CreateBranchPage() {
             />
           </FieldRow>
         </FormSection>
-        <FormSection title="Availability">
+        <FormSection icon={ClockIcon} title="Availability">
           <FieldRow>
             <WorkingHoursField
               id="hours"

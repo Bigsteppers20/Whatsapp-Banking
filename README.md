@@ -61,7 +61,7 @@ Things the services or later work must settle:
 
 ## Design
 
-[docs/design-style-guide.md](docs/design-style-guide.md) sets the look. It was written for the Platform ADMIN console, so some files and components it names do not exist here yet.
+[docs/design-style-guide.md](docs/design-style-guide.md) sets the look. It follows the Inlaks retail banking concept.
 
 ## Where things are
 

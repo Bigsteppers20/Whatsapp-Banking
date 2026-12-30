@@ -6,10 +6,10 @@ import type { Column } from "@/components/shared/data-table"
 import { FilterTabs } from "@/components/shared/filter-tabs"
 import { numberColumn } from "@/components/shared/number-column"
 import { PagedTable } from "@/components/shared/paged-table"
+import { PersonCell } from "@/components/shared/person-cell"
 import { SearchField } from "@/components/shared/search-field"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
-import { TextLink } from "@/components/shared/text-link"
 import type { Customer } from "@/customers/types"
 import { useCustomerList } from "@/customers/use-customers"
 import { useListParams } from "@/hooks/use-list-params"
@@ -42,11 +42,10 @@ export function CustomersPage() {
       header: "Name",
       isRowName: true,
       cell: (customer) => (
-        <TextLink to={profilePath(customer)} state={list.linkState}>
-          {customer.name ?? (
-            <span className="font-normal text-muted-foreground">No name</span>
-          )}
-        </TextLink>
+        <PersonCell
+          name={customer.name}
+          link={{ to: profilePath(customer), state: list.linkState }}
+        />
       ),
     },
     {

@@ -41,7 +41,8 @@ export function ContactLink({
       aria-current={isOpen ? "true" : undefined}
       className={cn(
         "flex items-center gap-3 px-4 py-3 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        isOpen && "bg-accent hover:bg-accent"
+        isOpen &&
+          "bg-accent hover:bg-accent **:data-[slot=avatar-fallback]:bg-card"
       )}
       {...props}
     >
@@ -119,7 +120,7 @@ export function ContactList<T extends Item>({
     <Card
       role="region"
       aria-label={label}
-      className="gap-0 py-0 @3xl:h-[calc(100svh-18rem)] @3xl:min-h-120"
+      className="gap-0 py-0 @3xl:h-[calc(100svh-17rem)] @3xl:min-h-120"
     >
       <div className="flex flex-col gap-2 border-b p-4">{filters}</div>
       <div className="relative min-h-0 flex-1 overflow-y-auto">
@@ -137,7 +138,7 @@ export function ContactList<T extends Item>({
               description={noResults}
             />
           ) : (
-            <EmptyState icon={MessageCircleIcon} {...empty} />
+            <EmptyState isAwaiting icon={MessageCircleIcon} {...empty} />
           )
         ) : query.isError ? (
           <LoadErrorMessage

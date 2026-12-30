@@ -66,7 +66,7 @@ function DeleteButton({ day }: Pick<WorkingDay, "day">) {
 }
 
 function Time({ value }: { value: string }) {
-  return <span className="font-mono text-xs">{value || "–"}</span>
+  return <span className="tabular-nums">{value || "–"}</span>
 }
 
 const columns: Column<WorkingDay & { id: string }>[] = [
@@ -127,6 +127,7 @@ export function WorkingHoursTab() {
               />
             ) : (
               <EmptyState
+                isAwaiting
                 icon={ClockIcon}
                 title="No working hours yet"
                 description="Add your hours so customers know when they can expect responses."

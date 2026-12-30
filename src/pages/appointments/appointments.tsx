@@ -25,10 +25,10 @@ import type { Column } from "@/components/shared/data-table"
 import { FilterSelect } from "@/components/shared/filter-select"
 import { IconButton, IconLink } from "@/components/shared/icon-button"
 import { PagedTable } from "@/components/shared/paged-table"
+import { PersonCell } from "@/components/shared/person-cell"
 import { SearchField } from "@/components/shared/search-field"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
-import { TextLink } from "@/components/shared/text-link"
 import { buttonVariants } from "@/components/ui/button"
 import { useListParams } from "@/hooks/use-list-params"
 import { formatDate, formatTime } from "@/lib/format"
@@ -94,16 +94,16 @@ const columns: Column<Appointment>[] = [
   {
     header: "Customer name",
     isRowName: true,
-    cell: ({ customerId, customerName }) => {
-      const name = customerName ?? (
-        <span className="font-normal text-muted-foreground">No name</span>
-      )
-      return customerId ? (
-        <TextLink to={`/customers/${customerId}/appointments`}>{name}</TextLink>
-      ) : (
-        name
-      )
-    },
+    cell: ({ customerId, customerName }) => (
+      <PersonCell
+        name={customerName}
+        link={
+          customerId
+            ? { to: `/customers/${customerId}/appointments` }
+            : undefined
+        }
+      />
+    ),
   },
   {
     header: "Phone number",
@@ -119,7 +119,7 @@ const columns: Column<Appointment>[] = [
   {
     header: "Time",
     cell: ({ startsAt }) => (
-      <span className="font-mono text-xs">{formatTime(startsAt)}</span>
+      <span className="tabular-nums">{formatTime(startsAt)}</span>
     ),
   },
   { header: "Type", cell: ({ type }) => type },

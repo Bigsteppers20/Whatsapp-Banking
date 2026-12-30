@@ -15,10 +15,10 @@ import type { Column } from "@/components/shared/data-table"
 import { FilterSelect } from "@/components/shared/filter-select"
 import { IconLink } from "@/components/shared/icon-button"
 import { PagedTable } from "@/components/shared/paged-table"
+import { PersonCell } from "@/components/shared/person-cell"
 import { SearchField } from "@/components/shared/search-field"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
-import { TextLink } from "@/components/shared/text-link"
 import { buttonVariants } from "@/components/ui/button"
 import { useListParams } from "@/hooks/use-list-params"
 
@@ -48,16 +48,11 @@ export function CardRequestsPage() {
       header: "Customer",
       isRowName: true,
       cell: (request) => (
-        <div className="py-1">
-          <TextLink to={detailPath(request)} state={list.linkState}>
-            {request.customerName ?? (
-              <span className="font-normal text-muted-foreground">No name</span>
-            )}
-          </TextLink>
-          <p className="text-xs font-normal text-muted-foreground tabular-nums">
-            {request.phone}
-          </p>
-        </div>
+        <PersonCell
+          name={request.customerName}
+          phone={request.phone}
+          link={{ to: detailPath(request), state: list.linkState }}
+        />
       ),
     },
     { header: "Card type", cell: (request) => request.cardType },

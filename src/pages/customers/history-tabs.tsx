@@ -58,7 +58,7 @@ function HistoryTable<T extends { id: string }>({
 }
 
 function Timestamp({ iso }: { iso: string }) {
-  return <span className="font-mono text-xs">{formatDateTime(iso)}</span>
+  return <span className="tabular-nums">{formatDateTime(iso)}</span>
 }
 
 const escalationColumns: Column<Escalation>[] = [

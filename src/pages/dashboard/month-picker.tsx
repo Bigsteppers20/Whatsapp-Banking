@@ -22,12 +22,12 @@ export function MonthPicker({
   }
 
   return (
-    <div
+    <Card
       role="group"
       aria-label="Period"
-      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      className="flex-row flex-wrap items-center gap-x-3 gap-y-1 p-1.5"
     >
-      <div className="flex items-center">
+      <div className="flex items-center md:border-r md:pr-3">
         <IconButton
           icon={ChevronLeftIcon}
           label="Previous year"
@@ -45,7 +45,7 @@ export function MonthPicker({
           onClick={() => changeYear(year + 1)}
         />
       </div>
-      <Card className="grid min-w-0 grow basis-72 grid-cols-6 gap-1 p-1 lg:grid-cols-12">
+      <div className="grid min-w-0 grow basis-72 grid-cols-6 gap-1 lg:grid-cols-12">
         {Array.from({ length: 12 }, (_, index) => {
           const month = setMonth(new Date(year, 0), index)
           const isChosen = index === value.getMonth()
@@ -63,7 +63,7 @@ export function MonthPicker({
             </Button>
           )
         })}
-      </Card>
-    </div>
+      </div>
+    </Card>
   )
 }

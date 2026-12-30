@@ -1,7 +1,9 @@
 import type { FormEventHandler, ReactNode } from "react"
+import type { LucideIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import type { PageLink } from "@/components/layout/toolbar"
+import { IconTile } from "@/components/shared/icon-tile"
 import { Banner } from "@/components/shared/status"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { H4 } from "@/components/typography"
@@ -9,18 +11,23 @@ import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
 export function FormSection({
+  icon,
   title,
   children,
 }: {
+  icon: LucideIcon
   title: string
   children: ReactNode
 }) {
   return (
     <section
       aria-label={title}
-      className="grid gap-4 border-b p-6 md:grid-cols-[12rem_1fr] md:gap-8"
+      className="grid gap-4 border-b p-6 md:grid-cols-[14rem_1fr] md:gap-8"
     >
-      <H4>{title}</H4>
+      <div className="flex items-center gap-3 self-start">
+        <IconTile icon={icon} />
+        <H4>{title}</H4>
+      </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>
   )
