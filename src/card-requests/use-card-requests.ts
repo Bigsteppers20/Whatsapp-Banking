@@ -101,6 +101,8 @@ export function useDecideCardRequest(id: string) {
     onSuccess: (updated) => {
       queryClient.setQueryData(detailKey(id), updated)
       refreshLists(queryClient, updated.customerId)
+      // The customer gets a message about it.
+      void queryClient.invalidateQueries({ queryKey: ["chats"] })
       toast.success(`Request ${updated.status.toLowerCase()}`, {
         description: `${getRequesterLabel(updated)} has been notified.`,
       })

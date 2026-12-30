@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { Outlet } from "react-router"
 
 import { AppSidebar } from "@/components/layout/app-sidebar"
+import { CustomerPhoneProvider } from "@/components/layout/customer-phone-context"
 import { LanguageProvider } from "@/components/layout/language-context"
 import { SidebarProvider } from "@/components/ui/sidebar"
 
@@ -35,9 +36,9 @@ export function AppLayout() {
           className="bg-sidebar-surface"
         >
           <AppSidebar />
-          <div className="flex min-w-0 flex-1 flex-col bg-background md:my-2 md:mr-2 md:rounded-2xl">
+          <CustomerPhoneProvider>
             <Outlet />
-          </div>
+          </CustomerPhoneProvider>
         </SidebarProvider>
       </LanguageProvider>
     </QueryClientProvider>

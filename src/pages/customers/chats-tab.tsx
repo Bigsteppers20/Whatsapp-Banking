@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { MessageCircleIcon, SearchXIcon } from "lucide-react"
+import { HeadsetIcon, MessageCircleIcon, SearchXIcon } from "lucide-react"
 
 import { PersonAvatar } from "@/components/shared/person-avatar"
 import { SearchField } from "@/components/shared/search-field"
@@ -29,6 +29,12 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+const authorNames: Record<ChatMessage["author"], string> = {
+  customer: "Customer",
+  assistant: "AI assistant",
+  staff: "Staff",
+}
+
 function Message({
   message,
   customer,
@@ -44,16 +50,14 @@ function Message({
         <PersonAvatar name={getCustomerLabel(customer)} />
       ) : (
         <Avatar aria-hidden className="size-9 after:hidden">
-          <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-            AI
+          <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground [&_svg]:size-4">
+            {message.author === "staff" ? <HeadsetIcon /> : "AI"}
           </AvatarFallback>
         </Avatar>
       )}
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className="font-medium">
-            {fromCustomer ? "Customer" : "AI assistant"}
-          </p>
+          <p className="font-medium">{authorNames[message.author]}</p>
           <time
             dateTime={message.sentAt}
             className="text-xs text-muted-foreground tabular-nums"

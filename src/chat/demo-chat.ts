@@ -14,15 +14,21 @@ import type {
   ChatPeriod,
   ChatSummary,
   EscalatedChat,
+  NewMessage,
 } from "@/chat/types"
-import type { Platform } from "@/customers/types"
+import type { Chat, Escalation, Platform } from "@/customers/types"
 import { matchesSearch, wait } from "@/lib/demo"
 import { NotFoundError } from "@/lib/errors"
 
 // Sample data from the designs, used only by `pnpm dev`. Dates count back from
 // today, so that the time filter has something to find.
 
-type DemoChat = ChatSummary & { isActive: boolean; messages: ChatEntry[] }
+export type DemoChat = ChatSummary & {
+  isActive: boolean
+  /** The bot passed it to a person, or there is no bot. Nobody answers yet. */
+  isAwaitingStaff: boolean
+  messages: ChatEntry[]
+}
 
 const services = [
   "General enquiries",
@@ -178,6 +184,7 @@ function createChats() {
         handledBy: "assistant",
         // The last one is over. It only shows in the history of the first.
         isActive: daysAgo < 30,
+        isAwaitingStaff: index in escalated,
         messages:
           index === 0
             ? createBooking()
@@ -274,9 +281,107 @@ const summarize = ({
 const newestFirst = (a: DemoChat, b: DemoChat) =>
   b.lastMessageAt.localeCompare(a.lastMessageAt)
 
+type DemoStore = { chats: DemoChat[]; escalations: EscalatedChat[] }
+let store: DemoStore | undefined
+
+/** Shared by the back office and the mock customer phone. */
+export function getDemoStore() {
+  store ??= { chats: createChats(), escalations: createEscalations() }
+  return store
+}
+
+const listeners = new Set<() => void>()
+let version = 0
+
+/** Goes up with every change, for `useSyncExternalStore`. */
+export const getDemoVersion = () => version
+
+export function subscribeToDemoStore(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+export function notifyDemoStore() {
+  version++
+  listeners.forEach((listener) => listener())
+}
+
+export function addMessage(
+  chat: DemoChat,
+  author: ChatEntry["author"],
+  { text, file }: NewMessage,
+  options?: string[]
+) {
+  const entry: ChatEntry = {
+    id: crypto.randomUUID(),
+    author,
+    text,
+    options,
+    sentAt: format(new Date(), "yyyy-MM-dd'T'HH:mm:ss"),
+  }
+  if (file) {
+    entry.file = {
+      name: file.name,
+      size: file.size,
+      isImage: file.type.startsWith("image/"),
+      url: URL.createObjectURL(file),
+    }
+  }
+  chat.messages = [...chat.messages, entry]
+  chat.lastMessageAt = entry.sentAt
+}
+
+/** Who holds the mock phone: a sample customer who has not chatted before. */
+export const mockCustomer = {
+  id: "10",
+  name: "Akosua Badu",
+  phone: "+233 20 000 0110",
+}
+
+/** The latest chat of the mock customer, for their profile. */
+export function getMockChatRecord(): Chat | null {
+  const chat = getDemoStore().chats.findLast(
+    ({ phone }) => phone === mockCustomer.phone
+  )
+  if (!chat) return null
+  return {
+    platform: chat.platform,
+    startedAt: chat.messages[0].sentAt,
+    messages: chat.messages.map(({ id, author, text, file, sentAt }) => ({
+      id,
+      author,
+      text: [file?.name, text].filter(Boolean).join("\n"),
+      sentAt,
+      language: "en",
+      sentiment: "Neutral",
+    })),
+  }
+}
+
+/** The times the mock customer was passed to a person, for their profile. */
+export const getMockEscalations = (): Escalation[] =>
+  getDemoStore()
+    .escalations.filter(({ phone }) => phone === mockCustomer.phone)
+    .map(({ id, platform, escalatedAt }) => ({
+      id,
+      platform,
+      executionTimeMs: 400,
+      createdAt: escalatedAt,
+      result: "Success",
+    }))
+
+/** What the bank says by itself, such as that a card request was approved. */
+export function sendNotice(phone: string, text: string) {
+  const chat = getDemoStore().chats.find(
+    (item) => item.isActive && item.phone === phone
+  )
+  if (!chat) return
+  addMessage(chat, "assistant", { text, file: null })
+  notifyDemoStore()
+}
+
 export function createDemoApi(): ChatApi {
-  const chats = createChats()
-  const escalations = createEscalations()
+  const { chats, escalations } = getDemoStore()
 
   async function open<T extends { id: string; unreadCount: number }>(
     items: T[],
@@ -285,7 +390,10 @@ export function createDemoApi(): ChatApi {
     await wait()
     const item = items.find((candidate) => candidate.id === id)
     if (!item) throw new NotFoundError()
-    item.unreadCount = 0
+    if (item.unreadCount > 0) {
+      item.unreadCount = 0
+      notifyDemoStore()
+    }
     return { ...item }
   }
 
@@ -322,29 +430,16 @@ export function createDemoApi(): ChatApi {
       await wait()
       const chat = findChat(id)
       chat.handledBy = handledBy
+      chat.isAwaitingStaff = false
+      notifyDemoStore()
       return getDetail(chat)
     },
-    async sendMessage(id, { text, file }) {
+    async sendMessage(id, message) {
       await wait()
       const chat = findChat(id)
       if (chat.handledBy !== "staff") throw new Error("The assistant replies")
-      const sentAt = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss")
-      const entry: ChatEntry = {
-        id: crypto.randomUUID(),
-        author: "staff",
-        text,
-        sentAt,
-      }
-      if (file) {
-        entry.file = {
-          name: file.name,
-          size: file.size,
-          isImage: file.type.startsWith("image/"),
-          url: URL.createObjectURL(file),
-        }
-      }
-      chat.messages = [...chat.messages, entry]
-      chat.lastMessageAt = sentAt
+      addMessage(chat, "staff", message)
+      notifyDemoStore()
       return getDetail(chat)
     },
     async listEscalations(search) {

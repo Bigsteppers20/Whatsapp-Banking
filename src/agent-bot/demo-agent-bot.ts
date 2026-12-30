@@ -47,8 +47,8 @@ export function createDemoApi(): AgentBotApi {
     async testReply(conversation) {
       await wait()
       if (!agentBot) throw new NotFoundError()
-      const { bankName, enabledTools } = agentBot
-      return getScriptedReply(conversation, bankName, enabledTools)
+      const { text, options } = await getScriptedReply(conversation, agentBot)
+      return { text, options }
     },
   }
 }

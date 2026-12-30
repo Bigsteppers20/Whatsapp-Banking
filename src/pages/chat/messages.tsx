@@ -20,7 +20,7 @@ const authorNames: Record<Author, string> = {
   staff: "Staff",
 }
 
-function AttachedFile({ file }: { file: ChatFile }) {
+export function AttachedFile({ file }: { file: ChatFile }) {
   const { name, size, isImage, url } = file
 
   return (

@@ -27,7 +27,7 @@ export type Platform = (typeof platforms)[number]
 
 export type ChatMessage = {
   id: string
-  author: "customer" | "assistant"
+  author: "customer" | "assistant" | "staff"
   text: string
   sentAt: string
   /** Language code, such as "en". */

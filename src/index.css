@@ -72,6 +72,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-phone-header: var(--phone-header);
+  --color-phone-header-foreground: var(--phone-header-foreground);
+  --color-phone-sent: var(--phone-sent);
+  --color-phone-read: var(--phone-read);
   --color-ok: var(--ok);
   --color-ok-surface: var(--ok-surface);
   --color-warn: var(--warn);
@@ -185,6 +189,58 @@
   --chart-2: #f16367;
   --chart-3: #4a5468;
   --chart-4: #e8ecf3;
+}
+
+/*
+ * The mock customer phone looks like WhatsApp, not like the back office. Put
+ * this on the phone and on any menu that opens from it.
+ */
+.customer-phone {
+  --background: #efeae2;
+  --foreground: #111b21;
+  --card: #ffffff;
+  --card-foreground: #111b21;
+  --popover: #ffffff;
+  --popover-foreground: #111b21;
+  --primary: #007a63;
+  --primary-foreground: #ffffff;
+  --primary-tint: #d9fdd3;
+  --primary-strong: #005c4b;
+  --muted: #f0f2f5;
+  --muted-foreground: #54656f;
+  --accent: #f0f2f5;
+  --accent-foreground: #111b21;
+  --border: #d9d3ca;
+  --input: #c4cbd0;
+  --ring: #007a63;
+  --phone-header: #007a63;
+  --phone-header-foreground: #ffffff;
+  --phone-sent: #d9fdd3;
+  --phone-read: #0277b5;
+}
+
+.dark .customer-phone {
+  --background: #0b141a;
+  --foreground: #e9edef;
+  --card: #202c33;
+  --card-foreground: #e9edef;
+  --popover: #202c33;
+  --popover-foreground: #e9edef;
+  --primary: #21c7a0;
+  --primary-foreground: #0b141a;
+  --primary-tint: #103529;
+  --primary-strong: #a5e8d5;
+  --muted: #182229;
+  --muted-foreground: #bfcad0;
+  --accent: #2a3942;
+  --accent-foreground: #e9edef;
+  --border: #2a3942;
+  --input: #3b4a54;
+  --ring: #21c7a0;
+  --phone-header: #202c33;
+  --phone-header-foreground: #e9edef;
+  --phone-sent: #005c4b;
+  --phone-read: #7fd0f5;
 }
 
 /* Behind the menu and around the page panel. Fixed, so both show one surface. */

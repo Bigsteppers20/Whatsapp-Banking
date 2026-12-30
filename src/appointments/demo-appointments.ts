@@ -121,7 +121,6 @@ export function createDemoApi(): AppointmentsApi {
         ...input,
         id: String(nextId++),
         status: "Scheduled",
-        platform: null,
       }
       appointments = [appointment, ...appointments]
       return appointment

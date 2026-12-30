@@ -1,16 +1,31 @@
-import type { AgentToolId, TestReply } from "@/agent-bot/types"
+import type { AgentBot, AgentToolId, TestReply } from "@/agent-bot/types"
+import { getSlots, readSlot } from "@/agent-bot/demo-slots"
+import { appointmentsApi } from "@/appointments/appointments-api"
 import { appointmentTypes } from "@/appointments/types"
 import { branchesApi } from "@/branches/branches-api"
-import { cardTypes } from "@/card-requests/types"
+import { cardRequestsApi } from "@/card-requests/card-requests-api"
+import { cardTypes, employmentStatuses } from "@/card-requests/types"
 import type { ChatEntry } from "@/chat/types"
+import { complaintsApi } from "@/complaints/complaints-api"
+import type { CustomerSummary } from "@/customers/types"
 import { formatMoney } from "@/lib/format"
 import { productsApi } from "@/products/products-api"
 import { settingsApi } from "@/settings/settings-api"
 
-// Scripted answers for the test chat, used only on sample data. Branches,
-// products and working hours are the ones in the portal.
+// Scripted answers for the test chat and the mock customer phone, used only on
+// sample data. Branches, products and working hours are the ones in the portal.
 
-type Answer = (text: string) => TestReply | Promise<TestReply>
+type Reply = TestReply & {
+  /** The bot stops here, and a person has to take over. */
+  needsStaff?: boolean
+}
+type Context = {
+  text: string
+  conversation: ChatEntry[]
+  /** Records are made for this customer. In a test there is none. */
+  customer: CustomerSummary | null
+}
+type Answer = (context: Context) => Reply | Promise<Reply>
 
 const firstPage = { search: "", page: 1, pageSize: 5 }
 
@@ -24,10 +39,6 @@ const menu = [
   "See products",
   "Speak to a person",
 ]
-
-const handover: TestReply = {
-  text: "I am passing you to a colleague who can help. In a real chat, this would now show under Escalations.",
-}
 
 const askPlace = {
   text: "Are you at the branch now, or yet to visit?",
@@ -44,6 +55,13 @@ const askCard = {
   text: "Which card would you like?",
   options: [...cardTypes],
 }
+const askEmployment = {
+  text: "What is your employment status?",
+  options: [...employmentStatuses],
+}
+const askIncome = {
+  text: "What is your monthly income in US dollars? For example, 2,500.",
+}
 const askComplaint = {
   text: "I am sorry to hear that. Please describe what went wrong.",
 }
@@ -55,36 +73,177 @@ const confirmTransfer = {
   options: ["Yes, send it", "No, cancel"],
 }
 
+/** The option that was chosen, or typed well enough to be only that one. */
+function findOption<T extends string>(options: readonly T[], text: string) {
+  const words = text.trim().toLowerCase()
+  const exact = options.find((option) => option.toLowerCase() === words)
+  if (exact || !words) return exact
+  const close = options.filter((option) => option.toLowerCase().includes(words))
+  return close.length === 1 ? close[0] : undefined
+}
+
+/** What the customer wrote after the last time this was asked. */
+function getAnswerTo(question: TestReply, conversation: ChatEntry[]) {
+  const asked = conversation.findLastIndex(({ text }) =>
+    text.endsWith(question.text)
+  )
+  return conversation[asked + 1]?.text ?? ""
+}
+
+/** The question again, after saying what was wrong with the answer. */
+const askAgain = (problem: string, question: TestReply): Reply => ({
+  ...question,
+  text: `${problem} ${question.text}`,
+})
+
+const notAnOption = "Please choose one from the list."
+
+async function askForTime(): Promise<Reply> {
+  const slots = getSlots(await settingsApi.listHours())
+  return { ...askTime, options: slots.map(({ label }) => label) }
+}
+
+async function bookAppointment({ text, conversation, customer }: Context) {
+  const slot = readSlot(text, await settingsApi.listHours())
+  if (slot === null) {
+    return askAgain("Please give me a day and a time.", await askForTime())
+  }
+  if (slot === "closed") {
+    return askAgain("We are closed then.", await askForTime())
+  }
+
+  const type =
+    findOption(appointmentTypes, getAnswerTo(askService, conversation)) ??
+    "General inquiry"
+  if (!customer) {
+    return {
+      text: `Thank you. In a real chat, your appointment on ${slot.label} would now show under Appointments.`,
+    }
+  }
+  await appointmentsApi.create({
+    customerId: customer.id,
+    customerName: customer.name,
+    phone: customer.phone,
+    startsAt: slot.startsAt,
+    type,
+    platform: "WhatsApp",
+    purpose: "",
+    notes: `Customer said: ${getAnswerTo(askPlace, conversation)}`,
+  })
+  return {
+    text: `Your appointment is booked.\n${type}\n${slot.label}`,
+  }
+}
+
+async function requestCard({ text, conversation, customer }: Context) {
+  const income = Number(text.replace(/[\s,]/g, "").match(/\d+(\.\d+)?/)?.[0])
+  if (Number.isNaN(income)) {
+    return askAgain("Please write the amount in numbers.", askIncome)
+  }
+
+  const cardType = findOption(cardTypes, getAnswerTo(askCard, conversation))
+  const employmentStatus = findOption(
+    employmentStatuses,
+    getAnswerTo(askEmployment, conversation)
+  )
+  if (!cardType || !employmentStatus) return askCard
+  const card = cardType.toLowerCase()
+  if (!customer) {
+    return {
+      text: `Thank you. In a real chat, your ${card} request would now show under Card requests.`,
+    }
+  }
+  await cardRequestsApi.create({
+    customerId: customer.id,
+    customerName: customer.name,
+    phone: customer.phone,
+    cardType,
+    employmentStatus,
+    monthlyIncome: income,
+    platform: "WhatsApp",
+  })
+  return {
+    text: `Thank you. I have sent your ${card} request to our card team. I will message you here once they decide.`,
+  }
+}
+
+async function makeComplaint({ text, customer }: Context) {
+  if (!customer) {
+    return {
+      text: "Thank you for telling me. In a real chat, your complaint would now show under Complaints.",
+    }
+  }
+  const { id } = await complaintsApi.create({
+    customerId: customer.id,
+    customerName: customer.name,
+    phone: customer.phone,
+    description: text,
+    severity: /money|debit|charge|stuck|urgent|stole/i.test(text)
+      ? "High"
+      : "Medium",
+  })
+  return {
+    text: `Thank you for telling me. Your complaint number is ${id}. A colleague will look into it.`,
+    options: ["Check my complaint status"],
+  }
+}
+
+async function getComplaintStatus({ customer }: Context) {
+  if (!customer) {
+    return {
+      text: "Your last complaint is in progress. A colleague is looking into it.",
+    }
+  }
+  const [complaint] = await complaintsApi.listForCustomer(customer.id)
+  if (!complaint) return { text: "You have not made any complaints." }
+  const { id, status, resolutionNotes } = complaint
+  return {
+    text: [`Complaint ${id} is ${status.toLowerCase()}.`, resolutionNotes]
+      .filter(Boolean)
+      .join("\n"),
+  }
+}
+
 /** What the next message means after each question. */
 const followUps: { question: TestReply; answer: Answer }[] = [
   { question: askPlace, answer: () => askService },
-  { question: askService, answer: () => askTime },
   {
-    question: askTime,
-    answer: (text) => ({
-      text: `Thank you. I have noted "${text}". In a real chat, your appointment would now show under Appointments.`,
-    }),
+    question: askService,
+    answer: ({ text }) =>
+      findOption(appointmentTypes, text)
+        ? askForTime()
+        : askAgain(notAnOption, askService),
   },
+  { question: askTime, answer: bookAppointment },
   {
     question: askCard,
-    answer: (text) => ({
-      text: `Thank you. In a real chat, your request for "${text}" would now show under Card requests.`,
-    }),
+    answer: ({ text }) =>
+      findOption(cardTypes, text)
+        ? askEmployment
+        : askAgain(notAnOption, askCard),
   },
   {
-    question: askComplaint,
-    answer: () => ({
-      text: "Thank you for telling me. In a real chat, your complaint would now show under Complaints.",
-    }),
+    question: askEmployment,
+    answer: ({ text }) =>
+      findOption(employmentStatuses, text)
+        ? askIncome
+        : askAgain(notAnOption, askEmployment),
   },
+  { question: askIncome, answer: requestCard },
+  { question: askComplaint, answer: makeComplaint },
   { question: askTransfer, answer: () => confirmTransfer },
   {
     question: confirmTransfer,
-    answer: (text) => ({
-      text: /^yes/i.test(text)
-        ? "Done. In a real chat, the money would now be sent."
-        : "The transfer is cancelled. No money was sent.",
-    }),
+    answer: ({ text, customer }) => {
+      if (!/^yes/i.test(text)) {
+        return { text: "The transfer is cancelled. No money was sent." }
+      }
+      return {
+        text: customer
+          ? "Done. The money is on its way."
+          : "Done. In a real chat, the money would now be sent.",
+      }
+    },
   },
 ]
 
@@ -93,14 +252,15 @@ const topics: { words: RegExp; tool?: AgentToolId; answer: Answer }[] = [
   {
     words: /\b(person|human|agent|someone|lost|stolen|fraud)\b/,
     tool: "escalation",
-    answer: () => handover,
+    answer: ({ customer }) => ({
+      text: `I am passing you to a colleague who can help. ${customer ? "They will reply here." : "In a real chat, this would now show under Escalations."}`,
+      needsStaff: true,
+    }),
   },
   {
     words: /\bcomplaint\b.*\bstatus\b|\bstatus\b.*\bcomplaint\b/,
     tool: "complaint-status",
-    answer: () => ({
-      text: "Your last complaint is in progress. A colleague is looking into it.",
-    }),
+    answer: getComplaintStatus,
   },
   {
     words: /\b(complain|complaint|problem)\b/,
@@ -115,8 +275,10 @@ const topics: { words: RegExp; tool?: AgentToolId; answer: Answer }[] = [
   {
     words: /\bstatement\b/,
     tool: "account-statement",
-    answer: () => ({
-      text: "In a real chat, your statement would now be sent to the email address on your account.",
+    answer: ({ customer }) => ({
+      text: customer
+        ? "I have sent your statement to the email address on your account."
+        : "In a real chat, your statement would now be sent to the email address on your account.",
     }),
   },
   {
@@ -134,8 +296,8 @@ const topics: { words: RegExp; tool?: AgentToolId; answer: Answer }[] = [
   {
     words: /\bbalance\b/,
     tool: "account-balance",
-    answer: () => ({
-      text: `Your savings account ending in 0101 has ${formatMoney(2400.5)}.`,
+    answer: ({ customer }) => ({
+      text: `Your savings account ending in ${customer?.phone.slice(-4) ?? "0101"} has ${formatMoney(2400.5)}.`,
     }),
   },
   {
@@ -218,8 +380,11 @@ const topics: { words: RegExp; tool?: AgentToolId; answer: Answer }[] = [
   {
     words: /\baccount\b/,
     tool: "new-account",
-    answer: () => ({
-      text: "In a real chat, I would now ask for your details to open an account.",
+    answer: ({ customer }) => ({
+      text: customer
+        ? "You can open an account at any of our branches. Please bring your ID."
+        : "In a real chat, I would now ask for your details to open an account.",
+      options: customer ? ["Book an appointment", "Find a branch"] : undefined,
     }),
   },
   {
@@ -228,28 +393,42 @@ const topics: { words: RegExp; tool?: AgentToolId; answer: Answer }[] = [
   },
 ]
 
+/** Answers the last message. Makes records only when there is a customer. */
 export async function getScriptedReply(
   conversation: ChatEntry[],
-  bankName: string,
-  enabledTools: AgentToolId[]
-): Promise<TestReply> {
-  const text = conversation.at(-1)?.text ?? ""
+  { bankName, enabledTools }: Pick<AgentBot, "bankName" | "enabledTools">,
+  customer: CustomerSummary | null = null
+): Promise<Reply> {
+  const { text = "", file } = conversation.at(-1) ?? {}
+  const context = { text, conversation, customer }
   const words = text.toLowerCase()
 
   if (
     /^(hi|hello|hey|good (morning|afternoon|evening)|menu|start)\b/.test(words)
   ) {
+    const name = customer?.name?.split(" ")[0]
     return {
-      text: `Hello! Welcome to ${bankName} WhatsApp Banking. How may I assist you today?`,
+      text: `Hello${name ? ` ${name}` : ""}! Welcome to ${bankName} WhatsApp Banking. How may I assist you today?`,
       options: menu,
     }
   }
+  if (/^(cancel|stop)\W*$/.test(words)) {
+    return { text: "All right. What else can I help with?", options: menu }
+  }
 
   const topic = topics.find((candidate) => candidate.words.test(words))
-  const question = conversation.at(-2)?.text
-  const followUp = followUps.find((item) => item.question.text === question)
+  const previous = conversation.at(-2)?.text ?? ""
+  const followUp = followUps.find(({ question }) =>
+    previous.endsWith(question.text)
+  )
+  if (file && !text) {
+    const problem = "Thank you, but I cannot read files."
+    return followUp
+      ? askAgain(problem, followUp.question)
+      : { text: `${problem} I can help with:`, options: menu }
+  }
   // Asking for a person works in the middle of anything else.
-  if (followUp && topic?.tool !== "escalation") return followUp.answer(text)
+  if (followUp && topic?.tool !== "escalation") return followUp.answer(context)
 
   if (!topic) {
     return {
@@ -262,5 +441,5 @@ export async function getScriptedReply(
       text: "Sorry, I cannot help with that here. Please contact your branch.",
     }
   }
-  return topic.answer(text)
+  return topic.answer(context)
 }

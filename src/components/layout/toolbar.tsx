@@ -7,10 +7,12 @@ import {
   LogOutIcon,
   MoonIcon,
   SlidersHorizontalIcon,
+  SmartphoneIcon,
   SunIcon,
 } from "lucide-react"
 
 import { useAuth } from "@/auth/auth-context"
+import { useCustomerPhone } from "@/components/layout/customer-phone-context"
 import { languages, useLanguage } from "@/components/layout/language-context"
 import { PersonAvatar } from "@/components/shared/person-avatar"
 import { useTheme } from "@/components/theme/theme-context"
@@ -41,6 +43,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import { isDemo } from "@/lib/demo-mode"
 
 export type PageLink = {
   label: string
@@ -92,6 +95,23 @@ function ThemeButton() {
       onClick={() => setTheme(next)}
     >
       {theme === "dark" ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
+    </Button>
+  )
+}
+
+/** Left out on small screens, where the button on the Chat page is enough. */
+function CustomerPhoneButton() {
+  const { openPhone } = useCustomerPhone()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="rounded-full max-sm:hidden"
+      aria-label="Customer phone"
+      onClick={openPhone}
+    >
+      <SmartphoneIcon aria-hidden />
     </Button>
   )
 }
@@ -190,6 +210,7 @@ export function Toolbar({
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+        {isDemo && <CustomerPhoneButton />}
         <LanguageMenu />
         <ThemeButton />
         <NotificationsButton />

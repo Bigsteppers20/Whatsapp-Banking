@@ -28,8 +28,7 @@ export type ChatFile = {
   url: string
 }
 
-export type ChatEntry = Pick<ChatMessage, "id" | "sentAt"> & {
-  author: ChatMessage["author"] | "staff"
+export type ChatEntry = Pick<ChatMessage, "id" | "sentAt" | "author"> & {
   /** Can be empty when there is a file. */
   text: string
   file?: ChatFile

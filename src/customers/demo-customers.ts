@@ -1,3 +1,8 @@
+import {
+  getMockChatRecord,
+  getMockEscalations,
+  mockCustomer,
+} from "@/chat/demo-chat"
 import type {
   Chat,
   Customer,
@@ -8,7 +13,8 @@ import { matchesSearch, paginate, wait } from "@/lib/demo"
 import { NotFoundError } from "@/lib/errors"
 
 // Sample data from the designs, used only by `pnpm dev`. Ama Serwaa has a full
-// history; everyone else shows what an empty profile looks like.
+// history and Akosua Badu holds the mock phone; everyone else shows what an empty
+// profile looks like.
 
 const people: [name: string | null, phone: string, created: string][] = [
   ["Ama Serwaa", "+233 20 000 0101", "2026-12-10"],
@@ -121,9 +127,10 @@ export function createDemoApi(): CustomersApi {
     return customer
   }
 
-  async function history<T>(id: string, records: T, none: T) {
+  async function history<T>(id: string, records: T, mock: () => T, none: T) {
     const customer = await find(id)
-    return customer.id === FULL_HISTORY_ID ? records : none
+    if (customer.id === FULL_HISTORY_ID) return records
+    return customer.id === mockCustomer.id ? mock() : none
   }
 
   return {
@@ -145,7 +152,8 @@ export function createDemoApi(): CustomersApi {
       customer.updatedAt = new Date().toISOString()
       return { ...customer }
     },
-    getChat: (id) => history<Chat | null>(id, createChat(), null),
-    getEscalations: (id) => history(id, escalations, []),
+    getChat: (id) =>
+      history<Chat | null>(id, createChat(), getMockChatRecord, null),
+    getEscalations: (id) => history(id, escalations, getMockEscalations, []),
   }
 }

@@ -47,7 +47,7 @@ export type AppointmentListParams = PageParams & {
   status: AppointmentStatus | null
 }
 
-export type NewAppointment = Omit<Appointment, "id" | "status" | "platform">
+export type NewAppointment = Omit<Appointment, "id" | "status">
 
 export interface AppointmentsApi {
   /** Latest date first. */

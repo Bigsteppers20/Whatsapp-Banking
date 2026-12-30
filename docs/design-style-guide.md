@@ -209,6 +209,8 @@ See [complaints.tsx](../src/pages/complaints/complaints.tsx).
 
 In a chat, customers are white, the bot is `bubble`, and staff are solid navy.
 
+The mock customer phone is the one part that does not follow this guide. It looks like WhatsApp, without its logo. The `customer-phone` class in [index.css](../src/index.css) changes the tokens inside it, so its parts still use `bg-card`, `text-primary` and so on. Do not use its greens anywhere else.
+
 ## 7. States
 
 Every data screen handles four states:

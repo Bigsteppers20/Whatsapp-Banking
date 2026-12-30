@@ -1,4 +1,5 @@
 import type { CardRequest, CardRequestsApi } from "@/card-requests/types"
+import { sendNotice } from "@/chat/demo-chat"
 import { matchesSearch, paginate, wait } from "@/lib/demo"
 import { NotFoundError } from "@/lib/errors"
 
@@ -143,10 +144,19 @@ export function createDemoApi(): CardRequestsApi {
     },
     async decide(id, decision) {
       await wait()
-      return change(id, {
+      const reason = decision.status === "Rejected" ? decision.reason : ""
+      const request = change(id, {
         status: decision.status,
-        rejectionReason: decision.status === "Rejected" ? decision.reason : "",
+        rejectionReason: reason,
       })
+      const card = request.cardType.toLowerCase()
+      sendNotice(
+        request.phone,
+        decision.status === "Approved"
+          ? `Good news! Your ${card} request is approved.`
+          : `Your ${card} request was not approved.${reason && ` Reason: ${reason}`}`
+      )
+      return request
     },
   }
 }

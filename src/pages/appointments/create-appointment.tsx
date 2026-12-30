@@ -60,6 +60,7 @@ export function CreateAppointmentPage() {
         ...details,
         startsAt: startsAt.toISOString(),
         type: getText(data, "type") as AppointmentType,
+        platform: null,
         purpose,
         notes: getText(data, "notes"),
       },
