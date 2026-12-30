@@ -1,4 +1,4 @@
-import { useParams } from "react-router"
+import { Navigate, useLocation, useNavigate, useParams } from "react-router"
 
 import { chatPeriods } from "@/chat/types"
 import { useChatList, useOpenChat } from "@/chat/use-chat"
@@ -7,10 +7,12 @@ import { SearchField } from "@/components/shared/search-field"
 import { Button } from "@/components/ui/button"
 import { platforms } from "@/customers/types"
 import { getListLink, useListParams } from "@/hooks/use-list-params"
+import { ContactDialog } from "@/pages/chat/contact-dialog"
 import { ContactLink, ContactList } from "@/pages/chat/contact-list"
 import { Conversation } from "@/pages/chat/conversation"
 import { NothingOpen, OpenItem, SplitView } from "@/pages/chat/split-view"
 
+/** `/chat/1` shows a chat and `/chat/1/contact` its contact details on top. */
 function OpenChat({
   id,
   linkState,
@@ -18,9 +20,43 @@ function OpenChat({
   id: string
   linkState: ReturnType<typeof useListParams>["linkState"]
 }) {
+  const { dialog } = useParams()
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const query = useOpenChat(id)
+  const chatLink = getListLink(`/chat/${id}`, linkState)
+  const detailsLink = getListLink(`/chat/${id}/contact`, linkState)
+
+  if (dialog && dialog !== "contact") {
+    return <Navigate {...chatLink} replace />
+  }
+
+  function closeDetails() {
+    // Someone who followed a link here has no chat page to go back to.
+    if (state?.isOpenedFromChat) void navigate(-1)
+    else void navigate(chatLink.to, { state: chatLink.state, replace: true })
+  }
+
   return (
-    <OpenItem query={useOpenChat(id)} record="chat">
-      {(chat) => <Conversation chat={chat} linkState={linkState} />}
+    <OpenItem query={query} record="chat">
+      {(chat) => (
+        <>
+          <Conversation
+            chat={chat}
+            detailsLink={{
+              to: detailsLink.to,
+              state: { ...detailsLink.state, isOpenedFromChat: true },
+            }}
+          />
+          {dialog && (
+            <ContactDialog
+              chat={chat}
+              linkState={linkState}
+              onClose={closeDetails}
+            />
+          )}
+        </>
+      )}
     </OpenItem>
   )
 }

@@ -64,7 +64,10 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: "/", element: <DashboardPage /> },
-          { path: "/chat/:chatId?", element: <ChatPage tab="chats" /> },
+          {
+            path: "/chat/:chatId?/:dialog?",
+            element: <ChatPage tab="chats" />,
+          },
           {
             path: "/chat/escalations/:escalationId?",
             element: <ChatPage tab="escalations" />,

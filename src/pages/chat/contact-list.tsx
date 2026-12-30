@@ -28,7 +28,7 @@ export function ContactLink({
   time: string
   status?: StatusWord
   isOpen: boolean
-} & Pick<LinkProps, "to" | "state">) {
+} & Pick<LinkProps, "to" | "state" | "replace" | "onClick">) {
   const { platform, unreadCount } = item
   const name = getCustomerLabel(item)
 

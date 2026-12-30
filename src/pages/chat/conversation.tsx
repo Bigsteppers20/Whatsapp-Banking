@@ -1,23 +1,13 @@
 import { useEffect, useRef } from "react"
 import { cn } from "cn"
+import type { LinkProps } from "react-router"
 
 import type { ChatDetail, ChatEntry } from "@/chat/types"
-import { DetailsCard } from "@/components/shared/details-card"
-import { KeyValue } from "@/components/shared/key-value"
-import { StatusBadge } from "@/components/shared/status"
-import { statusTone, type StatusWord } from "@/components/shared/status-tone"
-import { H4, Muted } from "@/components/typography"
-import { Card, CardHeader } from "@/components/ui/card"
+import { Muted } from "@/components/typography"
+import { Card } from "@/components/ui/card"
 import { getCustomerLabel } from "@/customers/types"
-import { getListLink, type useListParams } from "@/hooks/use-list-params"
-import {
-  formatDateTime,
-  formatDay,
-  formatTime,
-  toDateInput,
-} from "@/lib/format"
+import { formatDay, formatTime, toDateInput } from "@/lib/format"
 import { ContactHeader } from "@/pages/chat/contact-header"
-import { ContactLink } from "@/pages/chat/contact-list"
 import { panelHeight } from "@/pages/chat/split-view"
 
 function Message({ message }: { message: ChatEntry }) {
@@ -96,65 +86,24 @@ function Messages({ messages }: { messages: ChatEntry[] }) {
   )
 }
 
-function Status({ word }: { word: StatusWord }) {
-  return <StatusBadge tone={statusTone[word]}>{word}</StatusBadge>
-}
-
 export function Conversation({
   chat,
-  linkState,
+  detailsLink,
 }: {
   chat: ChatDetail
-  linkState: ReturnType<typeof useListParams>["linkState"]
+  detailsLink: Pick<LinkProps, "to" | "state">
 }) {
   return (
-    <div className="grid items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_17rem]">
-      <Card
-        role="region"
-        aria-label={`Conversation with ${getCustomerLabel(chat)}`}
-        className={cn("gap-0 py-0", panelHeight)}
-      >
-        <ContactHeader contact={chat} />
-        <Messages messages={chat.messages} />
-        <Muted className="border-t px-6 py-3 text-center">
-          Viewing conversation between customer and chatbot
-        </Muted>
-      </Card>
-      <div className="flex min-w-0 flex-col gap-4">
-        <DetailsCard title="Contact details">
-          <KeyValue label="Full name">{chat.name ?? "–"}</KeyValue>
-          <KeyValue label="Phone number">
-            <span className="whitespace-nowrap">{chat.phone}</span>
-          </KeyValue>
-          <KeyValue label="Platform">{chat.platform}</KeyValue>
-          <KeyValue label="Verification status">
-            <Status word={chat.verified ? "Verified" : "Not verified"} />
-          </KeyValue>
-          <KeyValue label="Activity status">
-            <Status word={chat.isActive ? "Active" : "Inactive"} />
-          </KeyValue>
-          <KeyValue label="Last active">
-            {formatDateTime(chat.lastMessageAt)}
-          </KeyValue>
-        </DetailsCard>
-        <Card className="gap-4 pb-0">
-          <CardHeader>
-            <H4>Chat history</H4>
-          </CardHeader>
-          <ul className="divide-y border-t">
-            {chat.history.map((item) => (
-              <li key={item.id}>
-                <ContactLink
-                  item={item}
-                  time={item.lastMessageAt}
-                  isOpen={item.id === chat.id}
-                  {...getListLink(`/chat/${item.id}`, linkState)}
-                />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-    </div>
+    <Card
+      role="region"
+      aria-label={`Conversation with ${getCustomerLabel(chat)}`}
+      className={cn("gap-0 py-0", panelHeight)}
+    >
+      <ContactHeader contact={chat} detailsLink={detailsLink} />
+      <Messages messages={chat.messages} />
+      <Muted className="border-t px-6 py-3 text-center">
+        Viewing conversation between customer and chatbot
+      </Muted>
+    </Card>
   )
 }
