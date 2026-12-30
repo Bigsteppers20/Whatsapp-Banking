@@ -1,5 +1,6 @@
 import { cn } from "cn"
-import { useParams } from "react-router"
+import { MessageCircleIcon } from "lucide-react"
+import { Link, useParams } from "react-router"
 
 import type { EscalatedChat } from "@/chat/types"
 import { useEscalationList, useOpenEscalation } from "@/chat/use-chat"
@@ -8,6 +9,7 @@ import { SearchField } from "@/components/shared/search-field"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
 import { H4, Muted } from "@/components/typography"
+import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { getCustomerLabel } from "@/customers/types"
 import { getListLink, useListParams } from "@/hooks/use-list-params"
@@ -67,9 +69,13 @@ function EscalationDetail({ escalation }: { escalation: EscalatedChat }) {
           </section>
         </div>
       </div>
-      <Muted className="border-t px-6 py-3">
-        Viewing escalated conversation
-      </Muted>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-6 py-3">
+        <Muted>Viewing escalated conversation. Open the chat to respond.</Muted>
+        <Link to={`/chat/${escalation.chatId}`} className={buttonVariants()}>
+          <MessageCircleIcon aria-hidden />
+          Open chat
+        </Link>
+      </div>
     </Card>
   )
 }

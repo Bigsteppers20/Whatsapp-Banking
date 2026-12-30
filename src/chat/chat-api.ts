@@ -10,6 +10,8 @@ const refuse = notConnected("chat")
 const unconnectedApi: ChatApi = {
   list: refuse,
   open: refuse,
+  setHandler: refuse,
+  sendMessage: refuse,
   listEscalations: refuse,
   openEscalation: refuse,
 }

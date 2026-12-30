@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BotIcon, BotOffIcon, PencilIcon } from "lucide-react"
+import { BotOffIcon, MessageCircleIcon, PencilIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { agentTools, type AgentBot } from "@/agent-bot/types"
@@ -7,10 +7,10 @@ import { useAgentBot } from "@/agent-bot/use-agent-bot"
 import { PortalPage } from "@/components/layout/portal-page"
 import { EmptyState, Loadable, PageSkeleton } from "@/components/shared/states"
 import { H3, H4 } from "@/components/typography"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { formatDate } from "@/lib/format"
+import { AgentBotAvatar } from "@/pages/agent-bot/agent-bot-avatar"
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -32,14 +32,7 @@ function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
         <CardContent className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
-              <Avatar aria-hidden className="size-12 after:hidden">
-                {agentBot.avatarUrl && (
-                  <AvatarImage src={agentBot.avatarUrl} alt="" />
-                )}
-                <AvatarFallback className="bg-primary-tint text-primary-strong">
-                  <BotIcon className="size-6" />
-                </AvatarFallback>
-              </Avatar>
+              <AgentBotAvatar agentBot={agentBot} className="size-12" />
               <div className="min-w-0">
                 <H3>{agentBot.name}</H3>
                 <p className="font-mono text-xs break-all text-muted-foreground">
@@ -47,10 +40,19 @@ function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
                 </p>
               </div>
             </div>
-            <Link to="/agent-bot/edit" className={buttonVariants()}>
-              <PencilIcon aria-hidden />
-              Edit agent bot
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/agent-bot/test"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <MessageCircleIcon aria-hidden />
+                Test chat
+              </Link>
+              <Link to="/agent-bot/edit" className={buttonVariants()}>
+                <PencilIcon aria-hidden />
+                Edit agent bot
+              </Link>
+            </div>
           </div>
           <dl className="grid gap-4 border-t pt-6 sm:grid-cols-2 xl:grid-cols-4">
             <Fact label="Bank">{agentBot.bankName}</Fact>

@@ -1,7 +1,15 @@
-import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns"
+import {
+  addMinutes,
+  differenceInCalendarDays,
+  format,
+  parseISO,
+  startOfDay,
+  subDays,
+} from "date-fns"
 
 import type {
   ChatApi,
+  ChatDetail,
   ChatEntry,
   ChatPeriod,
   ChatSummary,
@@ -34,8 +42,22 @@ const services = [
   "Cheque withdrawal",
 ]
 
-const at = (daysAgo: number, time: string) =>
-  `${format(subDays(new Date(), daysAgo), "yyyy-MM-dd")}T${time}`
+const LATEST_MINUTE = 12 * 60 + 5
+
+/**
+ * Before the time of the latest sample, the times of today are squeezed into
+ * the part of the day that has passed. Otherwise a new reply would sort below
+ * samples that have not happened yet.
+ */
+function at(daysAgo: number, time: string) {
+  const now = new Date()
+  const passed = now.getHours() * 60 + now.getMinutes()
+  const [hours, minutes] = time.split(":").map(Number)
+  const share = daysAgo === 0 ? Math.min(1, passed / LATEST_MINUTE) : 1
+  const minute = Math.floor((hours * 60 + minutes) * share)
+  const day = startOfDay(subDays(now, daysAgo))
+  return format(addMinutes(day, minute), "yyyy-MM-dd'T'HH:mm")
+}
 
 function createMessages(
   daysAgo: number,
@@ -84,6 +106,41 @@ const createBooking = () =>
     ],
   ])
 
+const handover =
+  "I am passing you to a colleague who can help. They will reply here."
+
+/** The chats that were passed to a person, by their place in the list. */
+const createEscalatedMessages = (): Record<number, ChatEntry[]> => ({
+  1: createMessages(0, [
+    ["08:46", "customer", "Hi"],
+    ["08:46", "assistant", greet("Kwame")],
+    ["08:48", "customer", "I lost my card. I want it cancelled for good."],
+    ["08:49", "assistant", `I am sorry to hear that. ${handover}`],
+    ["11:47", "customer", "Hello, is anyone there?"],
+    ["11:48", "customer", "I still need my card cancelled."],
+  ]),
+  2: createMessages(0, [
+    ["08:45", "customer", "Hi"],
+    ["08:45", "assistant", greet("Efua")],
+    [
+      "08:46",
+      "customer",
+      "Can a person explain which documents I need to open a business account?",
+    ],
+    ["08:47", "assistant", handover],
+    ["10:32", "customer", "Thank you, I will wait."],
+  ]),
+  6: createMessages(4, [
+    [
+      "11:08",
+      "customer",
+      "I see a transfer I did not make. Who can I talk to?",
+    ],
+    ["11:09", "assistant", `I am sorry to hear that. ${handover}`],
+    ["11:10", "customer", "Please hurry."],
+  ]),
+})
+
 function createChats() {
   const people: [
     name: string,
@@ -106,6 +163,8 @@ function createChats() {
     ["Ama Serwaa", "+233 20 000 0101", "WhatsApp", true, 45, "15:39", 0],
   ]
 
+  const escalated = createEscalatedMessages()
+
   return people.map(
     ([name, phone, platform, verified, daysAgo, time, unreadCount], index) => {
       const chat: DemoChat = {
@@ -116,15 +175,17 @@ function createChats() {
         verified,
         lastMessageAt: at(daysAgo, time),
         unreadCount,
+        handledBy: "assistant",
         // The last one is over. It only shows in the history of the first.
         isActive: daysAgo < 30,
         messages:
           index === 0
             ? createBooking()
-            : createMessages(daysAgo, [
+            : (escalated[index] ??
+              createMessages(daysAgo, [
                 [time, "customer", "Hi"],
                 [time, "assistant", greet(name)],
-              ]),
+              ])),
       }
       return chat
     }
@@ -134,6 +195,7 @@ function createChats() {
 const createEscalations = (): EscalatedChat[] => [
   {
     id: "1",
+    chatId: "2",
     name: "Kwame Boadu",
     phone: "+233 20 000 0102",
     platform: "WhatsApp",
@@ -147,10 +209,11 @@ const createEscalations = (): EscalatedChat[] => [
   },
   {
     id: "2",
+    chatId: "3",
     name: "Efua Danso",
     phone: "+233 20 000 0103",
-    platform: "WhatsApp",
-    verified: false,
+    platform: "Facebook",
+    verified: true,
     escalatedAt: at(0, "08:47"),
     unreadCount: 0,
     priority: "Regular",
@@ -160,11 +223,12 @@ const createEscalations = (): EscalatedChat[] => [
   },
   {
     id: "3",
+    chatId: "7",
     name: "Ngozi Bello",
     phone: "+234 800 000 0107",
-    platform: "WhatsApp",
+    platform: "Web",
     verified: true,
-    escalatedAt: at(1, "17:05"),
+    escalatedAt: at(4, "11:09"),
     unreadCount: 0,
     priority: "Urgent",
     reason:
@@ -195,6 +259,7 @@ const summarize = ({
   verified,
   lastMessageAt,
   unreadCount,
+  handledBy,
 }: DemoChat): ChatSummary => ({
   id,
   name,
@@ -203,7 +268,11 @@ const summarize = ({
   verified,
   lastMessageAt,
   unreadCount,
+  handledBy,
 })
+
+const newestFirst = (a: DemoChat, b: DemoChat) =>
+  b.lastMessageAt.localeCompare(a.lastMessageAt)
 
 export function createDemoApi(): ChatApi {
   const chats = createChats()
@@ -220,6 +289,20 @@ export function createDemoApi(): ChatApi {
     return { ...item }
   }
 
+  function findChat(id: string) {
+    const chat = chats.find((candidate) => candidate.id === id)
+    if (!chat) throw new NotFoundError()
+    return chat
+  }
+
+  const getDetail = (chat: DemoChat): ChatDetail => ({
+    ...chat,
+    history: chats
+      .filter(({ phone }) => phone === chat.phone)
+      .toSorted(newestFirst)
+      .map(summarize),
+  })
+
   return {
     async list({ search, platform, period }) {
       await wait()
@@ -231,16 +314,38 @@ export function createDemoApi(): ChatApi {
             (!platform || chat.platform === platform) &&
             (!period || isWithin(period, chat.lastMessageAt))
         )
+        .toSorted(newestFirst)
         .map(summarize)
     },
-    async open(id) {
-      const chat = await open(chats, id)
-      return {
-        ...chat,
-        history: chats
-          .filter(({ phone }) => phone === chat.phone)
-          .map(summarize),
+    open: async (id) => getDetail(await open(chats, id)),
+    async setHandler(id, handledBy) {
+      await wait()
+      const chat = findChat(id)
+      chat.handledBy = handledBy
+      return getDetail(chat)
+    },
+    async sendMessage(id, { text, file }) {
+      await wait()
+      const chat = findChat(id)
+      if (chat.handledBy !== "staff") throw new Error("The assistant replies")
+      const sentAt = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss")
+      const entry: ChatEntry = {
+        id: crypto.randomUUID(),
+        author: "staff",
+        text,
+        sentAt,
       }
+      if (file) {
+        entry.file = {
+          name: file.name,
+          size: file.size,
+          isImage: file.type.startsWith("image/"),
+          url: URL.createObjectURL(file),
+        }
+      }
+      chat.messages = [...chat.messages, entry]
+      chat.lastMessageAt = sentAt
+      return getDetail(chat)
     },
     async listEscalations(search) {
       await wait()

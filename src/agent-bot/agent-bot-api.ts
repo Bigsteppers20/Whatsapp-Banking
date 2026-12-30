@@ -11,6 +11,7 @@ const unconnectedApi: AgentBotApi = {
   get: refuse,
   update: refuse,
   delete: refuse,
+  testReply: refuse,
 }
 
 export const agentBotApi: AgentBotApi = isDemo

@@ -1,87 +1,81 @@
-import { useEffect, useRef } from "react"
+import { useState } from "react"
 import { cn } from "cn"
+import { HeadsetIcon } from "lucide-react"
 import type { LinkProps } from "react-router"
 
-import type { ChatDetail, ChatEntry } from "@/chat/types"
+import type { ChatDetail } from "@/chat/types"
+import { useSendMessage, useSetHandler } from "@/chat/use-chat"
+import { SubmitButton } from "@/components/shared/submit-button"
 import { Muted } from "@/components/typography"
 import { Card } from "@/components/ui/card"
 import { getCustomerLabel } from "@/customers/types"
-import { formatDay, formatTime, toDateInput } from "@/lib/format"
 import { ContactHeader } from "@/pages/chat/contact-header"
+import { MessageBox } from "@/pages/chat/message-box"
+import { Messages } from "@/pages/chat/messages"
 import { panelHeight } from "@/pages/chat/split-view"
 
-function Message({ message }: { message: ChatEntry }) {
-  const { author, text, options, sentAt } = message
-  const fromCustomer = author === "customer"
+/** Unsent text by chat id, so moving between chats does not lose it. */
+export type Drafts = Map<string, string>
 
-  return (
-    <li
-      className={cn(
-        "flex max-w-[85%] flex-col gap-1",
-        fromCustomer ? "items-start self-start" : "items-end self-end"
-      )}
-    >
-      <div
-        className={cn(
-          "max-w-full rounded-xl px-4 py-2.5 break-words",
-          fromCustomer ? "border bg-card" : "bg-primary-tint"
-        )}
-      >
-        <p className="whitespace-pre-wrap">{text}</p>
-        {options && (
-          <ul
-            className={cn(
-              "mt-2 list-disc gap-x-8 pl-5",
-              options.length > 5 && "sm:columns-2"
-            )}
-          >
-            {options.map((option) => (
-              <li key={option}>{option}</li>
-            ))}
-          </ul>
-        )}
+/** Who is answering, and the box to reply once that is a person. */
+function ReplyBar({ chat, drafts }: { chat: ChatDetail; drafts: Drafts }) {
+  const handler = useSetHandler(chat.id)
+  const { mutateAsync: sendMessage } = useSendMessage(chat.id)
+  // The button that was pressed is gone, so the focus moves to what replaced it.
+  const [hasChanged, setHasChanged] = useState(false)
+
+  function setHandler(handledBy: ChatDetail["handledBy"]) {
+    if (handler.isPending) return
+    handler.mutate(handledBy, { onSuccess: () => setHasChanged(true) })
+  }
+
+  if (!chat.isActive) {
+    return <Muted>This chat has ended, so you cannot reply.</Muted>
+  }
+
+  if (chat.handledBy === "assistant") {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Muted>Viewing conversation between customer and chatbot</Muted>
+        <SubmitButton
+          key="take-over"
+          type="button"
+          autoFocus={hasChanged}
+          pending={handler.isPending}
+          pendingLabel="Taking over"
+          onClick={() => setHandler("staff")}
+        >
+          <HeadsetIcon aria-hidden />
+          Take over chat
+        </SubmitButton>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {fromCustomer ? <span className="sr-only">Customer, </span> : "Bot, "}
-        <time dateTime={sentAt}>{formatTime(sentAt)}</time>
-      </p>
-    </li>
-  )
-}
-
-function Messages({ messages }: { messages: ChatEntry[] }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const days = new Set(messages.map(({ sentAt }) => toDateInput(sentAt)))
-
-  // Opens on the latest message.
-  useEffect(() => {
-    const element = ref.current
-    if (element) element.scrollTop = element.scrollHeight
-  }, [messages])
+    )
+  }
 
   return (
-    <div
-      ref={ref}
-      role="region"
-      aria-label="Messages"
-      tabIndex={0}
-      className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-    >
-      {messages.length === 0 && <Muted>There are no messages yet.</Muted>}
-      {[...days].map((day) => (
-        <section key={day} className="flex flex-col gap-4">
-          <h5 className="text-center text-xs text-muted-foreground">
-            {formatDay(day)}
-          </h5>
-          <ol className="flex flex-col gap-4">
-            {messages
-              .filter(({ sentAt }) => toDateInput(sentAt) === day)
-              .map((message) => (
-                <Message key={message.id} message={message} />
-              ))}
-          </ol>
-        </section>
-      ))}
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <Muted>The bot is paused</Muted>
+        <SubmitButton
+          key="hand-back"
+          type="button"
+          variant="ghost"
+          size="sm"
+          pending={handler.isPending}
+          pendingLabel="Handing back"
+          onClick={() => setHandler("assistant")}
+        >
+          Hand back to bot
+        </SubmitButton>
+      </div>
+      <MessageBox
+        label={`Message ${getCustomerLabel(chat)}`}
+        draft={drafts.get(chat.id)}
+        onDraftChange={(text) => drafts.set(chat.id, text)}
+        onSend={sendMessage}
+        allowFiles
+        autoFocus={hasChanged}
+      />
     </div>
   )
 }
@@ -89,9 +83,11 @@ function Messages({ messages }: { messages: ChatEntry[] }) {
 export function Conversation({
   chat,
   detailsLink,
+  drafts,
 }: {
   chat: ChatDetail
   detailsLink: Pick<LinkProps, "to" | "state">
+  drafts: Drafts
 }) {
   return (
     <Card
@@ -101,9 +97,9 @@ export function Conversation({
     >
       <ContactHeader contact={chat} detailsLink={detailsLink} />
       <Messages messages={chat.messages} />
-      <Muted className="border-t px-6 py-3 text-center">
-        Viewing conversation between customer and chatbot
-      </Muted>
+      <div className="border-t px-6 py-3">
+        <ReplyBar chat={chat} drafts={drafts} />
+      </div>
     </Card>
   )
 }

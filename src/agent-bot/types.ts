@@ -1,3 +1,5 @@
+import type { ChatEntry } from "@/chat/types"
+
 /**
  * What the assistant can be allowed to do. `name` and `summary` describe it on
  * the assistant's page, `settingName` and `description` where it is switched
@@ -152,10 +154,17 @@ export type AgentBotChanges = Pick<
   "name" | "avatarUrl" | "bankName" | "branch" | "enabledTools"
 >
 
+export type TestReply = Pick<ChatEntry, "text" | "options">
+
 export interface AgentBotApi {
   /** Null once it has been deleted. */
   get(): Promise<AgentBot | null>
   update(changes: AgentBotChanges): Promise<AgentBot>
   /** The assistant stops replying on every channel. */
   delete(): Promise<void>
+  /**
+   * Answers the last message of a test chat. `conversation` is all of it, oldest
+   * first. A test must not change records or reach a customer.
+   */
+  testReply(conversation: ChatEntry[]): Promise<TestReply>
 }

@@ -27,6 +27,8 @@ A changed password lasts until the page is refreshed. Production builds do not i
 
 No other service is connected either. `pnpm dev` shows sample records from the designs. Ama Serwaa has a full history and most others have empty profiles. Changes last until the page is refreshed.
 
+Replies sent in Chat reach nobody, and Agent bot > Test chat gives scripted answers from `src/agent-bot/demo-replies.ts`.
+
 Production builds leave all sample data out and show "could not be loaded" until each service is connected. Every section has one file to replace, `src/<section>/<section>-api.ts`, and its `types.ts` says what the service must do:
 
 | Section                    | Service           |
@@ -50,6 +52,8 @@ Things the services or later work must settle:
 - The language choice is saved, but nothing is translated yet.
 - Branch locations are typed as coordinates. The map in the designs needs a map provider.
 - Open chats do not update by themselves when a message arrives.
+- Any member of staff can take over a chat, and the portal does not say who did.
+- WhatsApp only takes free-form replies within 24 hours of the customer's last message. The portal does not check this.
 
 ## Deploy
 

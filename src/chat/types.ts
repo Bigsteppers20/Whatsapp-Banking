@@ -10,17 +10,38 @@ export type ChatSummary = Contact & {
   id: string
   lastMessageAt: string
   unreadCount: number
+  /** Who answers the customer. The assistant is silent while it is staff. */
+  handledBy: "assistant" | "staff"
 }
 
-export type ChatEntry = Pick<
-  ChatMessage,
-  "id" | "author" | "text" | "sentAt"
-> & {
+/** Files that can be sent, and the most WhatsApp takes for an image. */
+export const chatFileTypes = [".jpg", ".jpeg", ".png", ".pdf", ".doc", ".docx"]
+export const MAX_CHAT_FILE_BYTES = 5_000_000
+/** The longest text WhatsApp takes. */
+export const MAX_MESSAGE_LENGTH = 4096
+
+export type ChatFile = {
+  name: string
+  /** In bytes. */
+  size: number
+  isImage: boolean
+  url: string
+}
+
+export type ChatEntry = Pick<ChatMessage, "id" | "sentAt"> & {
+  author: ChatMessage["author"] | "staff"
+  /** Can be empty when there is a file. */
+  text: string
+  file?: ChatFile
   /** Choices the assistant offers, listed under the text. */
   options?: string[]
 }
 
+/** Has text, a file or both. */
+export type NewMessage = { text: string; file: File | null }
+
 export type ChatDetail = ChatSummary & {
+  /** Staff can only reply while it is active. */
   isActive: boolean
   /** Oldest first. */
   messages: ChatEntry[]
@@ -47,6 +68,8 @@ export type ChatListParams = {
 /** A chat that the assistant passed to a person. */
 export type EscalatedChat = Contact & {
   id: string
+  /** The chat it came from. */
+  chatId: string
   escalatedAt: string
   unreadCount: number
   priority: Status<"Urgent" | "Regular">
@@ -62,6 +85,13 @@ export interface ChatApi {
    * no such chat.
    */
   open(id: string): Promise<ChatDetail>
+  /** Takes a chat over from the assistant, or hands it back. */
+  setHandler(
+    id: string,
+    handledBy: ChatDetail["handledBy"]
+  ): Promise<ChatDetail>
+  /** Sends a reply to the customer. Rejects unless staff handle the chat. */
+  sendMessage(id: string, message: NewMessage): Promise<ChatDetail>
   /** Newest first. */
   listEscalations(search: string): Promise<EscalatedChat[]>
   /** Works like `open`. */

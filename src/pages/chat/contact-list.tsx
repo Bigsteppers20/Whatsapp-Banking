@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { MessageCircleIcon, SearchXIcon } from "lucide-react"
 import { Link, type LinkProps } from "react-router"
 
-import type { Contact } from "@/chat/types"
+import type { ChatSummary, Contact } from "@/chat/types"
 import { PersonAvatar } from "@/components/shared/person-avatar"
 import { EmptyState, LoadErrorMessage } from "@/components/shared/states"
 import { StatusBadge } from "@/components/shared/status"
@@ -14,7 +14,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { getCustomerLabel } from "@/customers/types"
 import { formatRecent } from "@/lib/format"
 
-type Item = Contact & { id: string; unreadCount: number }
+type Item = Contact & {
+  id: string
+  unreadCount: number
+  handledBy?: ChatSummary["handledBy"]
+}
 
 export function ContactLink({
   item,
@@ -60,6 +64,7 @@ export function ContactLink({
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-xs text-muted-foreground">
             {platform}
+            {item.handledBy === "staff" && ", staff replying"}
           </span>
           {status && (
             <StatusBadge tone={statusTone[status]}>{status}</StatusBadge>

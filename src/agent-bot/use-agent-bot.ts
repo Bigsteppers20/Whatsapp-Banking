@@ -28,6 +28,11 @@ export function useUpdateAgentBot() {
   })
 }
 
+/** A failed reply is shown in the test chat, not in a toast. */
+export function useTestReply() {
+  return useMutation({ mutationFn: agentBotApi.testReply })
+}
+
 export function useDeleteAgentBot() {
   const queryClient = useQueryClient()
 

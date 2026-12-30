@@ -1,3 +1,4 @@
+import { getScriptedReply } from "@/agent-bot/demo-replies"
 import {
   agentTools,
   type AgentBot,
@@ -42,6 +43,12 @@ export function createDemoApi(): AgentBotApi {
     async delete() {
       await wait()
       agentBot = null
+    },
+    async testReply(conversation) {
+      await wait()
+      if (!agentBot) throw new NotFoundError()
+      const { bankName, enabledTools } = agentBot
+      return getScriptedReply(conversation, bankName, enabledTools)
     },
   }
 }
