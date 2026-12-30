@@ -3,23 +3,23 @@ import { useNavigate } from "react-router"
 
 import { PortalPage } from "@/components/layout/portal-page"
 import type { Column } from "@/components/shared/data-table"
+import { FilterTabs } from "@/components/shared/filter-tabs"
+import { numberColumn } from "@/components/shared/number-column"
 import { PagedTable } from "@/components/shared/paged-table"
 import { SearchField } from "@/components/shared/search-field"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
 import { TextLink } from "@/components/shared/text-link"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { Customer, CustomerStatusFilter } from "@/customers/types"
+import type { Customer } from "@/customers/types"
 import { useCustomerList } from "@/customers/use-customers"
 import { useListParams } from "@/hooks/use-list-params"
 import { formatDate } from "@/lib/format"
 import { BlacklistButton } from "@/pages/customers/blacklist-button"
 
-const statusFilters: { value: CustomerStatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
+const statusFilters = [
   { value: "active", label: "Active" },
   { value: "blacklisted", label: "Blacklisted" },
-]
+] as const
 
 export function CustomersPage() {
   const list = useListParams()
@@ -37,14 +37,7 @@ export function CustomersPage() {
   const profilePath = (customer: Customer) => `/customers/${customer.id}`
 
   const columns: Column<Customer>[] = [
-    {
-      header: "No.",
-      cell: (_customer, index) => (
-        <span className="text-muted-foreground tabular-nums">
-          {((query.data?.page ?? 1) - 1) * pageSize + index + 1}
-        </span>
-      ),
-    },
+    numberColumn(query.data?.page ?? 1, pageSize),
     {
       header: "Name",
       isRowName: true,
@@ -102,20 +95,12 @@ export function CustomersPage() {
             value={list.searchText}
             onChange={list.setSearchText}
           />
-          <Tabs
-            value={status ?? "all"}
-            onValueChange={(value) =>
-              list.setFilter("status", value === "all" ? null : value)
-            }
-          >
-            <TabsList aria-label="Status">
-              {statusFilters.map(({ value, label }) => (
-                <TabsTrigger key={value} value={value} className="px-3">
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <FilterTabs
+            label="Status"
+            options={statusFilters}
+            value={status}
+            onChange={(value) => list.setFilter("status", value)}
+          />
         </div>
         <PagedTable
           label="Customers"

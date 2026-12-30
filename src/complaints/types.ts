@@ -47,13 +47,11 @@ export type ComplaintChanges = Pick<
   "createdAt" | "description" | "severity" | "status" | "resolutionNotes"
 >
 
-export class ComplaintNotFoundError extends Error {}
-
 export interface ComplaintsApi {
   /** Newest first. */
   list(params: ComplaintListParams): Promise<Page<Complaint>>
   listForCustomer(customerId: string): Promise<Complaint[]>
-  /** Rejects with ComplaintNotFoundError when there is no such complaint. */
+  /** Rejects with NotFoundError when there is no such complaint. */
   get(id: string): Promise<Complaint>
   create(complaint: NewComplaint): Promise<Complaint>
   update(id: string, changes: ComplaintChanges): Promise<Complaint>

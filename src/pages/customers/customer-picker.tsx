@@ -9,7 +9,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { getCustomerLabel, type Customer } from "@/customers/types"
+import { getCustomerLabel, type CustomerSummary } from "@/customers/types"
 import { useCustomerList } from "@/customers/use-customers"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 
@@ -22,10 +22,10 @@ export function CustomerPicker({
   onChange,
 }: {
   id: string
-  value: Customer | null
-  onChange: (customer: Customer | null) => void
+  value: CustomerSummary | null
+  onChange: (customer: CustomerSummary | null) => void
 }) {
-  const [text, setText] = useState("")
+  const [text, setText] = useState(value ? getCustomerLabel(value) : "")
   // The name of the chosen customer is not a search.
   const isSearch = !value || text !== getCustomerLabel(value)
   const query = useCustomerList({
@@ -45,7 +45,7 @@ export function CustomerPicker({
         onValueChange={onChange}
         inputValue={text}
         onInputValueChange={setText}
-        itemToStringLabel={getCustomerLabel}
+        itemToStringLabel={(item: CustomerSummary) => getCustomerLabel(item)}
         isItemEqualToValue={(a, b) => a.id === b.id}
       >
         <ComboboxInput
@@ -62,7 +62,7 @@ export function CustomerPicker({
                 : "No customers match your search"}
           </ComboboxEmpty>
           <ComboboxList>
-            {(customer: Customer) => (
+            {(customer: CustomerSummary) => (
               <ComboboxItem key={customer.id} value={customer}>
                 <div>
                   <p>{customer.name ?? "No name"}</p>

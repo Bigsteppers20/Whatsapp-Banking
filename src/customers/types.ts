@@ -1,4 +1,4 @@
-import type { Status, StatusWord } from "@/components/shared/status-tone"
+import type { Status } from "@/components/shared/status-tone"
 import type { Page, PageParams } from "@/lib/paging"
 
 export type Customer = {
@@ -49,53 +49,23 @@ export type Escalation = {
   result: Status<"Success" | "Failed">
 }
 
-export const appointmentTypes = [
-  "Account opening",
-  "Loan consultation",
-  "Investment advisory",
-  "Credit card",
-  "General inquiry",
-] as const
-
-export const appointmentStatuses = [
-  "Scheduled",
-  "Completed",
-  "Cancelled",
-  "Rescheduled",
-  "No show",
-] as const satisfies StatusWord[]
-
-export type Appointment = {
-  id: string
-  type: (typeof appointmentTypes)[number]
-  status: (typeof appointmentStatuses)[number]
-  platform: Platform
-  startsAt: string
-}
-
-export type CardRequest = {
-  id: string
-  cardType: string
-  employmentStatus: string
-  status: Status<"Pending" | "Approved" | "Rejected" | "Delivered">
-  requestedAt: string
-}
-
-export class CustomerNotFoundError extends Error {}
-
 export interface CustomersApi {
   list(params: CustomerListParams): Promise<Page<Customer>>
-  /** Rejects with CustomerNotFoundError when there is no such customer. */
+  /** Rejects with NotFoundError when there is no such customer. */
   get(id: string): Promise<Customer>
   setBlacklisted(id: string, blacklisted: boolean): Promise<Customer>
   /** Null when the customer has not chatted yet. */
   getChat(id: string): Promise<Chat | null>
   getEscalations(id: string): Promise<Escalation[]>
-  getAppointments(id: string): Promise<Appointment[]>
-  getCardRequests(id: string): Promise<CardRequest[]>
 }
 
+/** The parts of a customer that other records keep a copy of. */
+export type CustomerSummary = Pick<Customer, "id" | "name" | "phone">
+
 /** What to call a customer in headings and messages. */
-export function getCustomerLabel(customer: Customer) {
-  return customer.name ?? customer.phone
+export function getCustomerLabel({
+  name,
+  phone,
+}: Pick<CustomerSummary, "name" | "phone">) {
+  return name ?? phone
 }

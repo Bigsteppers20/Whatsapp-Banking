@@ -15,8 +15,6 @@ import {
 export type NavigationItem = {
   path: string
   label: string
-  /** Page title, where it differs from the menu label. */
-  title?: string
   icon: LucideIcon
 }
 
@@ -42,12 +40,7 @@ export const navigation: NavigationGroup[] = [
     items: [
       { path: "/agent-bot", label: "Agent bot", icon: BotIcon },
       { path: "/products", label: "Products", icon: PackageIcon },
-      {
-        path: "/branches",
-        label: "Branches",
-        title: "Branch list",
-        icon: MapPinIcon,
-      },
+      { path: "/branches", label: "Branches", icon: MapPinIcon },
     ],
   },
   {

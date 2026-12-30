@@ -12,18 +12,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { countryCodes } from "@/lib/phone"
+import { countryCodes, splitPhone } from "@/lib/phone"
 
 /** Adds `${id}` and `${id}-code` to the form. See `formatPhone`. */
 export function PhoneField({
   id,
   label,
+  defaultValue = "",
   error,
 }: {
   id: string
   label: string
+  /** A full number, such as "+233 20 000 0101". */
+  defaultValue?: string
   error?: string
 }) {
+  const { code: defaultCode, number } = splitPhone(defaultValue)
   const errorId = `${id}-error`
 
   return (
@@ -31,7 +35,7 @@ export function PhoneField({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <InputGroup>
         <InputGroupAddon className="border-r py-0 pr-1 pl-0">
-          <Select name={`${id}-code`} defaultValue={countryCodes[0].code}>
+          <Select name={`${id}-code`} defaultValue={defaultCode}>
             <SelectTrigger
               size="sm"
               aria-label="Country code"
@@ -60,6 +64,7 @@ export function PhoneField({
           inputMode="tel"
           autoComplete="off"
           placeholder="20 000 0000"
+          defaultValue={number}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
         />

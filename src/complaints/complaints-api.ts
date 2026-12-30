@@ -1,20 +1,19 @@
 import { createDemoApi } from "@/complaints/demo-complaints"
 import type { ComplaintsApi } from "@/complaints/types"
 import { isDemo } from "@/lib/demo-mode"
+import { notConnected } from "@/lib/not-connected"
 
-const notConnected = async (): Promise<never> => {
-  throw new Error("The complaints service is not connected")
-}
+const refuse = notConnected("complaints")
 
 // TODO: replace with the real service. Until then production builds show
 // "could not be loaded" instead of sample complaints.
 const unconnectedApi: ComplaintsApi = {
-  list: notConnected,
-  listForCustomer: notConnected,
-  get: notConnected,
-  create: notConnected,
-  update: notConnected,
-  delete: notConnected,
+  list: refuse,
+  listForCustomer: refuse,
+  get: refuse,
+  create: refuse,
+  update: refuse,
+  delete: refuse,
 }
 
 export const complaintsApi: ComplaintsApi = isDemo

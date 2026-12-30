@@ -2,13 +2,12 @@ import { useState, type FormEvent } from "react"
 import { Navigate, useNavigate } from "react-router"
 
 import { authApi, getErrorMessage } from "@/auth/auth-api"
+import { checkNewPassword } from "@/auth/password"
 import { SubmitButton } from "@/components/shared/submit-button"
 import { TextField } from "@/components/shared/text-field"
 import { useResetFlow } from "@/components/layout/auth-layout"
 import { focusFirstError, type FieldErrors } from "@/lib/form"
 import { AuthForm } from "@/pages/auth/auth-form"
-
-const MIN_PASSWORD_LENGTH = 8
 
 export function ResetPasswordPage() {
   const navigate = useNavigate()
@@ -27,16 +26,7 @@ export function ResetPasswordPage() {
 
     const data = new FormData(event.currentTarget)
     const password = String(data.get("password"))
-    const nextErrors = {
-      password:
-        password.length < MIN_PASSWORD_LENGTH
-          ? `Use at least ${MIN_PASSWORD_LENGTH} characters`
-          : undefined,
-      confirm:
-        password !== String(data.get("confirm"))
-          ? "The two passwords do not match"
-          : undefined,
-    }
+    const nextErrors = checkNewPassword(password, String(data.get("confirm")))
     setErrors(nextErrors)
     setFormError(undefined)
     if (focusFirstError(event.currentTarget, nextErrors)) return

@@ -18,6 +18,15 @@ export function formatPhone(code: string, number: string) {
   return [code, ...groups].filter(Boolean).join(" ")
 }
 
+/** The opposite of `formatPhone`, for editing a saved number. */
+export function splitPhone(phone: string) {
+  const known = countryCodes.find(({ code }) => phone.startsWith(code))
+  return {
+    code: (known ?? countryCodes[0]).code,
+    number: phone.slice(known?.code.length ?? 0).trim(),
+  }
+}
+
 function toDigits(number: string) {
   return number.replace(/\D/g, "").replace(/^0/, "")
 }

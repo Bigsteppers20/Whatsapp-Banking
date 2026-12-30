@@ -5,6 +5,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { cardRequestsApi } from "@/card-requests/card-requests-api"
+import type { CardRequest } from "@/card-requests/types"
 import { complaintsApi } from "@/complaints/complaints-api"
 import type { Complaint } from "@/complaints/types"
 import { DataTable, type Column } from "@/components/shared/data-table"
@@ -13,7 +15,7 @@ import { StatusBadge } from "@/components/shared/status"
 import { statusTone } from "@/components/shared/status-tone"
 import { Card } from "@/components/ui/card"
 import { customersApi } from "@/customers/customers-api"
-import type { CardRequest, Customer, Escalation } from "@/customers/types"
+import type { Customer, Escalation } from "@/customers/types"
 import { useCustomerHistory } from "@/customers/use-customers"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { NoRecords } from "@/pages/customers/no-records"
@@ -143,7 +145,7 @@ export function CardRequestsTab({ customer }: { customer: Customer }) {
       customer={customer}
       records="card requests"
       icon={CreditCardIcon}
-      load={customersApi.getCardRequests}
+      load={cardRequestsApi.listForCustomer}
       columns={cardRequestColumns}
     />
   )

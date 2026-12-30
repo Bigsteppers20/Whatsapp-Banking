@@ -42,16 +42,16 @@ export function EmptyState({
   )
 }
 
-export function LoadError({
-  title,
-  onRetry,
-}: {
+type LoadErrorProps = {
   /** Names what failed, such as "Customers could not be loaded". */
   title: string
   onRetry: () => void
-}) {
+}
+
+/** For use inside a card. `LoadError` brings its own. */
+export function LoadErrorMessage({ title, onRetry }: LoadErrorProps) {
   return (
-    <Card role="alert" className="py-0">
+    <div role="alert">
       <EmptyState
         icon={CloudAlertIcon}
         title={title}
@@ -62,6 +62,14 @@ export function LoadError({
           </Button>
         }
       />
+    </div>
+  )
+}
+
+export function LoadError(props: LoadErrorProps) {
+  return (
+    <Card className="py-0">
+      <LoadErrorMessage {...props} />
     </Card>
   )
 }

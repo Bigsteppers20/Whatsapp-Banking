@@ -1,0 +1,253 @@
+import { differenceInCalendarDays, format, parseISO, subDays } from "date-fns"
+
+import type {
+  ChatApi,
+  ChatEntry,
+  ChatPeriod,
+  ChatSummary,
+  EscalatedChat,
+} from "@/chat/types"
+import type { Platform } from "@/customers/types"
+import { matchesSearch, wait } from "@/lib/demo"
+import { NotFoundError } from "@/lib/errors"
+
+// Sample data from the designs, used only by `pnpm dev`. Dates count back from
+// today, so that the time filter has something to find.
+
+type DemoChat = ChatSummary & { isActive: boolean; messages: ChatEntry[] }
+
+const services = [
+  "General enquiries",
+  "Account reactivation",
+  "Balance enquiry",
+  "International transfer",
+  "Check balance",
+  "Card service",
+  "Business account opening",
+  "Personal account opening",
+  "Cash deposit",
+  "Account statement",
+  "Cash withdrawal",
+  "Cheque confirmation",
+  "Cheque deposit",
+  "Cheque request",
+  "Cheque withdrawal",
+]
+
+const at = (daysAgo: number, time: string) =>
+  `${format(subDays(new Date(), daysAgo), "yyyy-MM-dd")}T${time}`
+
+function createMessages(
+  daysAgo: number,
+  entries: [
+    time: string,
+    author: ChatEntry["author"],
+    text: string,
+    options?: string[],
+  ][]
+) {
+  return entries.map(([time, author, text, options], index): ChatEntry => ({
+    id: String(index),
+    author,
+    text,
+    options,
+    sentAt: at(daysAgo, time),
+  }))
+}
+
+const greet = (name: string) =>
+  `Hello ${name.split(" ")[0]}! Welcome to Sample Bank WhatsApp Banking. How may I assist you today?`
+
+const createBooking = () =>
+  createMessages(0, [
+    ["12:01", "customer", "Hi"],
+    ["12:01", "assistant", greet("Ama")],
+    ["12:02", "customer", "I want to book an appointment"],
+    ["12:02", "assistant", "Are you at the branch now, or yet to visit?"],
+    ["12:03", "customer", "At branch"],
+    [
+      "12:03",
+      "assistant",
+      "Please select the service you would like to book an appointment for:",
+      services,
+    ],
+    ["12:04", "customer", "Cash deposit"],
+    [
+      "12:05",
+      "assistant",
+      "For a cash deposit, I'll need a few details:",
+      [
+        "Depositor type (e.g., self, third-party)",
+        "Account number where the deposit will be made",
+        "Amount to be deposited",
+      ],
+    ],
+  ])
+
+function createChats() {
+  const people: [
+    name: string,
+    phone: string,
+    platform: Platform,
+    verified: boolean,
+    daysAgo: number,
+    time: string,
+    unreadCount: number,
+  ][] = [
+    ["Ama Serwaa", "+233 20 000 0101", "WhatsApp", true, 0, "12:05", 0],
+    ["Kwame Boadu", "+233 20 000 0102", "WhatsApp", true, 0, "11:48", 2],
+    ["Efua Danso", "+233 20 000 0103", "Facebook", true, 0, "10:32", 0],
+    ["Chidi Okafor", "+234 800 000 0106", "Instagram", false, 0, "09:15", 1],
+    ["Wanjiru Kamau", "+254 700 000 108", "Web", false, 1, "16:20", 0],
+    ["Yaw Frimpong", "+233 20 000 0104", "WhatsApp", true, 1, "14:02", 0],
+    ["Ngozi Bello", "+234 800 000 0107", "Web", true, 4, "11:10", 0],
+    ["Abena Ofori", "+233 20 000 0105", "Facebook", false, 5, "15:45", 0],
+    ["Tunde Adeyemi", "+234 800 000 0109", "WhatsApp", true, 20, "13:30", 0],
+    ["Ama Serwaa", "+233 20 000 0101", "WhatsApp", true, 45, "15:39", 0],
+  ]
+
+  return people.map(
+    ([name, phone, platform, verified, daysAgo, time, unreadCount], index) => {
+      const chat: DemoChat = {
+        id: String(index + 1),
+        name,
+        phone,
+        platform,
+        verified,
+        lastMessageAt: at(daysAgo, time),
+        unreadCount,
+        // The last one is over. It only shows in the history of the first.
+        isActive: daysAgo < 30,
+        messages:
+          index === 0
+            ? createBooking()
+            : createMessages(daysAgo, [
+                [time, "customer", "Hi"],
+                [time, "assistant", greet(name)],
+              ]),
+      }
+      return chat
+    }
+  )
+}
+
+const createEscalations = (): EscalatedChat[] => [
+  {
+    id: "1",
+    name: "Kwame Boadu",
+    phone: "+233 20 000 0102",
+    platform: "WhatsApp",
+    verified: true,
+    escalatedAt: at(0, "08:49"),
+    unreadCount: 1,
+    priority: "Urgent",
+    reason:
+      "Customer lost their card and wants it permanently cancelled. Needs assistance with the process and potentially a replacement.",
+    mood: "Frustrated",
+  },
+  {
+    id: "2",
+    name: "Efua Danso",
+    phone: "+233 20 000 0103",
+    platform: "WhatsApp",
+    verified: false,
+    escalatedAt: at(0, "08:47"),
+    unreadCount: 0,
+    priority: "Regular",
+    reason:
+      "Customer would like a human agent to explain the documents needed to open a business account.",
+    mood: "Neutral",
+  },
+  {
+    id: "3",
+    name: "Ngozi Bello",
+    phone: "+234 800 000 0107",
+    platform: "WhatsApp",
+    verified: true,
+    escalatedAt: at(1, "17:05"),
+    unreadCount: 0,
+    priority: "Urgent",
+    reason:
+      "Customer sees a transfer they did not make and wants to speak to someone.",
+    mood: "Frustrated",
+  },
+]
+
+function isWithin(period: ChatPeriod, iso: string) {
+  const daysAgo = differenceInCalendarDays(new Date(), parseISO(iso))
+  switch (period) {
+    case "Today":
+      return daysAgo === 0
+    case "Yesterday":
+      return daysAgo === 1
+    case "Last 7 days":
+      return daysAgo < 7
+    case "Last 30 days":
+      return daysAgo < 30
+  }
+}
+
+const summarize = ({
+  id,
+  name,
+  phone,
+  platform,
+  verified,
+  lastMessageAt,
+  unreadCount,
+}: DemoChat): ChatSummary => ({
+  id,
+  name,
+  phone,
+  platform,
+  verified,
+  lastMessageAt,
+  unreadCount,
+})
+
+export function createDemoApi(): ChatApi {
+  const chats = createChats()
+  const escalations = createEscalations()
+
+  async function open<T extends { id: string; unreadCount: number }>(
+    items: T[],
+    id: string
+  ) {
+    await wait()
+    const item = items.find((candidate) => candidate.id === id)
+    if (!item) throw new NotFoundError()
+    item.unreadCount = 0
+    return { ...item }
+  }
+
+  return {
+    async list({ search, platform, period }) {
+      await wait()
+      return chats
+        .filter(
+          (chat) =>
+            chat.isActive &&
+            matchesSearch(search, chat.phone, [chat.name]) &&
+            (!platform || chat.platform === platform) &&
+            (!period || isWithin(period, chat.lastMessageAt))
+        )
+        .map(summarize)
+    },
+    async open(id) {
+      const chat = await open(chats, id)
+      return {
+        ...chat,
+        history: chats
+          .filter(({ phone }) => phone === chat.phone)
+          .map(summarize),
+      }
+    },
+    async listEscalations(search) {
+      await wait()
+      return escalations
+        .filter(({ name, phone }) => matchesSearch(search, phone, [name]))
+        .map((escalation) => ({ ...escalation }))
+    },
+    openEscalation: (id) => open(escalations, id),
+  }
+}

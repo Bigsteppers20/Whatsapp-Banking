@@ -1,31 +1,9 @@
-import type { ReactNode } from "react"
-
+import { DetailsCard } from "@/components/shared/details-card"
 import { KeyValue } from "@/components/shared/key-value"
 import { StatusBadge } from "@/components/shared/status"
 import { statusTone, type StatusWord } from "@/components/shared/status-tone"
-import { H4 } from "@/components/typography"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import type { Customer } from "@/customers/types"
 import { formatDate } from "@/lib/format"
-
-function DetailsCard({
-  title,
-  children,
-}: {
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <H4>{title}</H4>
-      </CardHeader>
-      <CardContent>
-        <dl>{children}</dl>
-      </CardContent>
-    </Card>
-  )
-}
 
 function Status({ word }: { word: StatusWord }) {
   return <StatusBadge tone={statusTone[word]}>{word}</StatusBadge>
