@@ -14,7 +14,6 @@ import { PasswordResetPage } from "@/pages/auth/password-reset"
 import { ResetPasswordPage } from "@/pages/auth/reset-password"
 import { VerifyCodePage } from "@/pages/auth/verify-code"
 import { AgentBotPage } from "@/pages/agent-bot/agent-bot"
-import { EditAgentBotPage } from "@/pages/agent-bot/edit-agent-bot"
 import { TestChatPage } from "@/pages/agent-bot/test-chat"
 import { AppointmentsPage } from "@/pages/appointments/appointments"
 import { CreateAppointmentPage } from "@/pages/appointments/create-appointment"
@@ -118,8 +117,7 @@ const router = createBrowserRouter([
             path: "/settings/knowledge-base/web-pages/new",
             element: <AddWebPagesPage />,
           },
-          { path: "/agent-bot", element: <AgentBotPage /> },
-          { path: "/agent-bot/edit", element: <EditAgentBotPage /> },
+          { path: "/agent-bot/:dialog?", element: <AgentBotPage /> },
           { path: "/agent-bot/test", element: <TestChatPage /> },
         ],
       },

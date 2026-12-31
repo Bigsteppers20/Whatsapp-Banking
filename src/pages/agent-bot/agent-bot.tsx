@@ -3,20 +3,30 @@ import {
   BotOffIcon,
   MessageCircleIcon,
   PencilIcon,
+  Trash2Icon,
   WrenchIcon,
 } from "lucide-react"
-import { Link } from "react-router"
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router"
 
-import { agentTools, type AgentBot } from "@/agent-bot/types"
-import { useAgentBot } from "@/agent-bot/use-agent-bot"
+import type { AgentBot } from "@/agent-bot/types"
+import { useAgentBot, useDeleteAgentBot } from "@/agent-bot/use-agent-bot"
 import { PortalPage } from "@/components/layout/portal-page"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { SectionHeader } from "@/components/shared/section-header"
 import { EmptyState, Loadable, PageSkeleton } from "@/components/shared/states"
 import { H3 } from "@/components/typography"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDate } from "@/lib/format"
 import { AgentBotAvatar } from "@/pages/agent-bot/agent-bot-avatar"
+import { EditDetailsDialog } from "@/pages/agent-bot/edit-details-dialog"
+import { ToolList } from "@/pages/agent-bot/tool-list"
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -27,11 +37,31 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
-  const tools = agentTools.filter(({ id }) =>
-    agentBot.enabledTools.includes(id)
-  )
+function DeleteButton({ agentBot }: { agentBot: AgentBot }) {
+  const { mutateAsync: deleteAgentBot } = useDeleteAgentBot()
 
+  return (
+    <ConfirmDialog
+      trigger={
+        <Button
+          variant="outline"
+          className="self-start text-destructive hover:text-destructive"
+        >
+          <Trash2Icon aria-hidden />
+          Delete agent
+        </Button>
+      }
+      title="Delete agent bot?"
+      description={`${agentBot.name} will stop replying to customers on every channel. This cannot be undone.`}
+      action="Delete agent"
+      pendingAction="Deleting"
+      isDestructive
+      onConfirm={() => deleteAgentBot()}
+    />
+  )
+}
+
+function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
   return (
     <div className="flex flex-col gap-4">
       <Card>
@@ -48,15 +78,16 @@ function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                to="/agent-bot/test"
+                to="/agent-bot/edit"
+                state={{ isOpenedFromAgentBot: true }}
                 className={buttonVariants({ variant: "outline" })}
               >
+                <PencilIcon aria-hidden />
+                Edit details
+              </Link>
+              <Link to="/agent-bot/test" className={buttonVariants()}>
                 <MessageCircleIcon aria-hidden />
                 Test chat
-              </Link>
-              <Link to="/agent-bot/edit" className={buttonVariants()}>
-                <PencilIcon aria-hidden />
-                Edit agent bot
               </Link>
             </div>
           </div>
@@ -69,29 +100,35 @@ function AgentBotDetails({ agentBot }: { agentBot: AgentBot }) {
         </CardContent>
       </Card>
       <Card>
-        <SectionHeader icon={WrenchIcon} title="Available tools" />
+        <SectionHeader
+          icon={WrenchIcon}
+          title="Available tools"
+          description="Switch a tool on or off. Changes are saved straight away."
+        />
         <CardContent>
-          {tools.length > 0 ? (
-            <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4">
-              {tools.map(({ id, name, summary }) => (
-                <li key={id} className="border-t py-3">
-                  <p className="font-medium">{name}</p>
-                  <p className="text-muted-foreground">{summary}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">
-              Every tool is switched off. The assistant can only chat.
-            </p>
-          )}
+          <ToolList enabledTools={agentBot.enabledTools} />
         </CardContent>
       </Card>
+      <DeleteButton agentBot={agentBot} />
     </div>
   )
 }
 
+/** `/agent-bot/edit` edits the details on top of the page. */
 export function AgentBotPage() {
+  const { dialog } = useParams()
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const query = useAgentBot()
+
+  if (dialog && dialog !== "edit") return <Navigate to="/agent-bot" replace />
+
+  function closeEdit() {
+    // Someone who followed a link here has no agent bot page to go back to.
+    if (state?.isOpenedFromAgentBot) void navigate(-1)
+    else void navigate("/agent-bot", { replace: true })
+  }
+
   return (
     <PortalPage
       eyebrow="Govern"
@@ -99,13 +136,18 @@ export function AgentBotPage() {
       subtitle="Manage your AI assistant for enhanced customer service"
     >
       <Loadable
-        query={useAgentBot()}
+        query={query}
         skeleton={<PageSkeleton />}
         errorTitle="Agent bot could not be loaded"
       >
         {(agentBot) =>
           agentBot ? (
-            <AgentBotDetails agentBot={agentBot} />
+            <>
+              <AgentBotDetails agentBot={agentBot} />
+              {dialog && (
+                <EditDetailsDialog agentBot={agentBot} onClose={closeEdit} />
+              )}
+            </>
           ) : (
             <Card className="py-0">
               <EmptyState

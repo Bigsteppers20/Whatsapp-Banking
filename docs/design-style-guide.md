@@ -95,6 +95,17 @@ Each cell is text / background.
 
 Use `StatusBadge tone="…"` and `Banner tone="…"` from [status.tsx](../src/components/shared/status.tsx). Do not build tinted pills by hand.
 
+### Tool tiles
+
+Each cell is icon / tile. They tell the bot's tools apart on the Agent bot page and have no meaning. Other icon tiles stay navy.
+
+| Token | Light | Dark |
+|---|---|---|
+| `tile-blue` | `#1D5FD1` / `#E8F0FD` | `#8DB4FF` / `#132542` |
+| `tile-green` | `#0B7A55` / `#E3F6EE` | `#5FD6A4` / `#0F2E23` |
+| `tile-orange` | `#B8480A` / `#FDEEE3` | `#FFAB70` / `#3A2212` |
+| `tile-violet` | `#5B3FC4` / `#EFEBFC` | `#B9A5FF` / `#251C47` |
+
 ### Charts
 
 Use in order.
@@ -200,7 +211,7 @@ See [complaints.tsx](../src/pages/complaints/complaints.tsx).
 | Toast | `toast` from Sonner |
 | Metric | `KpiCard` |
 | Icon on a pale navy tile | `IconTile` |
-| Top of a card | `SectionHeader`: an icon tile and a title |
+| Top of a card | `SectionHeader`: an icon tile and a title, with an optional sentence under the title |
 | Label and value pairs | `DetailsCard` with `KeyValue` |
 | Form | `FormCard` with `FormSection` |
 | Person | `PersonAvatar` (initials on navy tint), `PersonCell` in tables |

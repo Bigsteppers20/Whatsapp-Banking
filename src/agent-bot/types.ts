@@ -1,139 +1,129 @@
 import type { ChatEntry } from "@/chat/types"
 
-/**
- * What the assistant can be allowed to do. `name` and `summary` describe it on
- * the assistant's page, `settingName` and `description` where it is switched
- * on and off.
- */
+/** From general answers to private details to real changes. */
+export const toolGroups = [
+  "Answer questions",
+  "Look up customer details",
+  "Act for customers",
+] as const
+type ToolGroup = (typeof toolGroups)[number]
+
+/** What the assistant can be allowed to do, in the order it is listed. */
 export const agentTools = [
   {
     id: "database",
+    group: "Answer questions",
     name: "Database",
     summary: "Query banking database",
-    settingName: "Banking database access",
-    description:
-      "Allows the agent to query banking product and branch information",
-  },
-  {
-    id: "calculator",
-    name: "Calculator",
-    summary: "Perform calculations",
-    settingName: "Calculator",
-    description: "Enables calculator functionality",
-  },
-  {
-    id: "escalation",
-    name: "Escalation",
-    summary: "Escalate to human support",
-    settingName: "Escalations",
-    description: "Allows the agent to escalate a chat to a human agent",
-  },
-  {
-    id: "transfer",
-    name: "Make transfer",
-    summary: "Make bank transfers",
-    settingName: "Make transfer",
-    description: "Allows making transfers between accounts",
   },
   {
     id: "search",
+    group: "Answer questions",
     name: "Search engine",
     summary: "Search for information",
-    settingName: "Search engine",
-    description: "Enables search engine capabilities for real-time answers",
-  },
-  {
-    id: "working-hours",
-    name: "Working hours",
-    summary: "Access working hours information",
-    settingName: "Working hours",
-    description: "Allows the agent to retrieve working hours information",
-  },
-  {
-    id: "branch-locator",
-    name: "Branch locator",
-    summary: "Find nearest branches",
-    settingName: "Branch locator",
-    description: "Allows finding closest branch locations",
-  },
-  {
-    id: "create-complaint",
-    name: "Create complaint",
-    summary: "Create customer complaints",
-    settingName: "Create complaint",
-    description: "Allows creating customer complaints",
-  },
-  {
-    id: "card-request",
-    name: "Card request tool",
-    summary: "Request new cards",
-    settingName: "Card request",
-    description: "Allows requesting new bank cards",
-  },
-  {
-    id: "exchange-rate",
-    name: "Get exchange rate",
-    summary: "View exchange rates",
-    settingName: "Exchange rate",
-    description: "Allows retrieving current exchange rates",
   },
   {
     id: "company-information",
+    group: "Answer questions",
     name: "Company information",
     summary: "View company details and FAQs",
-    settingName: "Company information",
-    description: "Provides access to company information",
   },
   {
-    id: "account-balance",
-    name: "Get account balance",
-    summary: "Check account balances",
-    settingName: "Retrieve account balances",
-    description: "Allows retrieving account balances from the banking API",
+    id: "working-hours",
+    group: "Answer questions",
+    name: "Working hours",
+    summary: "Access working hours information",
   },
   {
-    id: "complaint-status",
-    name: "Retrieve complaint status",
-    summary: "Check complaint status",
-    settingName: "Retrieve complaint status",
-    description: "Allows retrieving complaint status",
+    id: "branch-locator",
+    group: "Answer questions",
+    name: "Branch locator",
+    summary: "Find nearest branches",
   },
   {
-    id: "appointments",
-    name: "Appointment management tool",
-    summary: "Manage appointments",
-    settingName: "Appointment management",
-    description: "Allows managing appointments",
+    id: "exchange-rate",
+    group: "Answer questions",
+    name: "Get exchange rate",
+    summary: "View exchange rates",
   },
   {
-    id: "recent-transactions",
-    name: "Get most recent transactions",
-    summary: "View recent transactions",
-    settingName: "Recent transactions",
-    description: "Allows retrieving recent customer transactions",
-  },
-  {
-    id: "account-statement",
-    name: "Send statement to customer email",
-    summary: "Send account statements",
-    settingName: "Send account statement",
-    description: "Allows sending account statements to customer email",
+    id: "calculator",
+    group: "Answer questions",
+    name: "Calculator",
+    summary: "Perform calculations",
   },
   {
     id: "customer-info",
+    group: "Look up customer details",
     name: "Get customer info",
     summary: "View customer details",
-    settingName: "Get customer info",
-    description: "Allows retrieving customer details from the banking API",
+  },
+  {
+    id: "account-balance",
+    group: "Look up customer details",
+    name: "Get account balance",
+    summary: "Check account balances",
+  },
+  {
+    id: "recent-transactions",
+    group: "Look up customer details",
+    name: "Get most recent transactions",
+    summary: "View recent transactions",
+  },
+  {
+    id: "complaint-status",
+    group: "Look up customer details",
+    name: "Retrieve complaint status",
+    summary: "Check complaint status",
+  },
+  {
+    id: "transfer",
+    group: "Act for customers",
+    name: "Make transfer",
+    summary: "Make bank transfers",
+  },
+  {
+    id: "account-statement",
+    group: "Act for customers",
+    name: "Send statement to customer email",
+    summary: "Send account statements",
+  },
+  {
+    id: "appointments",
+    group: "Act for customers",
+    name: "Appointment management tool",
+    summary: "Manage appointments",
+  },
+  {
+    id: "card-request",
+    group: "Act for customers",
+    name: "Card request tool",
+    summary: "Request new cards",
+  },
+  {
+    id: "create-complaint",
+    group: "Act for customers",
+    name: "Create complaint",
+    summary: "Create customer complaints",
   },
   {
     id: "new-account",
+    group: "Act for customers",
     name: "Create new bank account",
     summary: "Open bank accounts",
-    settingName: "Create new bank account",
-    description: "Allows creating new bank accounts",
   },
-] as const
+  {
+    id: "escalation",
+    group: "Act for customers",
+    name: "Escalation",
+    summary: "Escalate to human support",
+  },
+] as const satisfies {
+  id: string
+  group: ToolGroup
+  name: string
+  summary: string
+}[]
 export type AgentToolId = (typeof agentTools)[number]["id"]
 
 export type AgentBot = {
